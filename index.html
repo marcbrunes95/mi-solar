@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MI SOLAR — Carrer del Pilar 37B · Lliçà de Vall</title>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="topbar">
+    <div class="brand">
+      <span class="t">MI&nbsp;<b>SOLAR</b></span>
+      <span class="s">Carrer del Pilar 37B · Lliçà de Vall · 821 m² · clau 3D</span>
+    </div>
+    <div class="tools">
+      <button class="iconbtn" id="btnShot" title="Guardar imagen"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-2h6l2 2h4v12H3z"/><circle cx="12" cy="13" r="3.4"/></svg>PNG</button>
+      <button class="iconbtn" id="btnReset" title="Reiniciar"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 2.5 5.8"/><path d="M4 19v-5h5"/></svg></button>
+      <button class="iconbtn" id="btnOpen" title="Ajustes"><svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>Ajustes</button>
+    </div>
+  </div>
+
+  <div id="hud" aria-live="polite">
+    <div class="h"><span class="ttl">BALANCE DE TIERRAS</span><span class="state" id="balState">—</span></div>
+    <div class="rows">
+      <div class="vol"><div class="lab"><span class="dot" style="background:var(--cut)"></span>Desmonte</div><div><span class="num" id="cutVal">0</span><span class="unit">m³</span></div></div>
+      <div class="vol"><div class="lab"><span class="dot" style="background:var(--fill)"></span>Terraplén</div><div><span class="num" id="fillVal">0</span><span class="unit">m³</span></div></div>
+    </div>
+    <div class="bar"><div class="seg-cut" id="segCut" style="width:50%"></div><div class="seg-fill" id="segFill" style="width:50%"></div></div>
+    <div class="nrm">
+      <div class="ttl2">NORMATIVA · CLAU 3D</div>
+      <div class="nrow"><span>Ocupació (màx 20%)</span><b id="ocupTxt">—</b></div>
+      <div class="nrow"><span>Edificabilitat (màx 205 m²)</span><b id="edifTxt">—</b></div>
+      <div class="nrow"><span>Zona edificable</span><b id="envTxt">—</b></div>
+    </div>
+  </div>
+
+  <div id="legend">
+    <div class="li"><span class="sw" style="background:var(--cut)"></span>Cortar (desmonte)</div>
+    <div class="li"><span class="sw" style="background:var(--fill)"></span>Rellenar (terraplén)</div>
+    <div class="li"><span class="sw" style="background:#7e9a64"></span>Terreno natural</div>
+    <div class="li"><span class="sw" style="background:var(--amber)"></span>Zona edificable (retranqueos)</div>
+    <div class="li"><span class="sw" style="background:#40454c"></span>Carrer del Pilar</div>
+  </div>
+
+  <div class="gesture" id="gesture">arrastra para girar · pellizca para zoom · toca un elemento para medir</div>
+
+  <div id="scrim"></div>
+  <div id="drawer" role="dialog" aria-label="Ajustes del solar">
+    <div class="grab"></div>
+    <div class="dhead"><span class="t">AJUSTES</span><button class="closeb" id="btnClose">×</button></div>
+    <div class="dbody" id="controls"></div>
+    <div class="dfoot">
+      <button class="iconbtn" id="btnExport">Exportar JSON</button>
+      <button class="iconbtn" id="btnImport">Importar JSON</button>
+      <input type="file" id="fileIn" accept="application/json" style="display:none" />
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

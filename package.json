@@ -1,0 +1,18 @@
+{
+  "name": "mi-solar",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Visor 3D del solar de Carrer del Pilar 37B (Lliçà de Vall): parcela real, movimiento de tierras y control de normativa (clau 3D).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.160.1"
+  },
+  "devDependencies": {
+    "vite": "^5.2.11"
+  }
+}

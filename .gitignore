@@ -1,0 +1,11 @@
+node_modules
+dist
+.DS_Store
+*.local
+.vercel
+.env
+
+# Datos personales sensibles (NO subir a repo publico)
+*.pdf
+foto1casa.jpeg
+foto2casa.jpeg
