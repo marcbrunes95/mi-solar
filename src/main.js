@@ -15,6 +15,7 @@ import { initPanel, updateBalanceHUD, updateNormativaHUD, syncControls, setContr
 import { initSculpt, setSculpt, isSculpting, sculptTick } from './sculpt.js';
 import { initMeasure } from './measure.js';
 import { initVersion, switchVersion, currentVersion } from './versions.js';
+import { buildProposta } from './proposta/render.js';
 
 // 1) geometría de la parcela + malla de alturas editable (DEM) + versión persistida
 buildPlot();
@@ -32,6 +33,7 @@ function rebuild() {
   buildPad(scene);
   buildHouse(scene);
   buildPool(scene);
+  buildProposta(scene);
   buildDecor(scene);
   buildOverlays();
   updateSun();

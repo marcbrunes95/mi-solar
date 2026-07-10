@@ -14,6 +14,7 @@ export function inPoly(poly, x, z) {
 }
 export const inPlot = (x, z) => inPoly(geo.PLOT.pts, x, z);
 export const inPad = (x, z) =>
+  S.padOn &&
   Math.abs(x - S.posX) <= (S.fW + 2 * S.margen) / 2 &&
   Math.abs(z - S.posZ) <= (S.fD + 2 * S.margen) / 2;
 

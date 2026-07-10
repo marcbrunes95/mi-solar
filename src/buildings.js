@@ -6,8 +6,9 @@ import { S } from './state.js';
 let pad = null, padEdge = null, houseGroup = null, poolGroup = null;
 
 export function buildPad(scene) {
-  if (pad) { scene.remove(pad); pad.geometry.dispose(); pad.material.dispose(); }
-  if (padEdge) { scene.remove(padEdge); padEdge.geometry.dispose(); padEdge.material.dispose(); }
+  if (pad) { scene.remove(pad); pad.geometry.dispose(); pad.material.dispose(); pad = null; }
+  if (padEdge) { scene.remove(padEdge); padEdge.geometry.dispose(); padEdge.material.dispose(); padEdge = null; }
+  if (!S.padOn) return;   // «Primer dibuix»: la plataforma va estampada al DEM
   const pw = S.fW + 2 * S.margen, pd = S.fD + 2 * S.margen;
   const g = new THREE.PlaneGeometry(pw, pd); g.rotateX(-Math.PI / 2);
   pad = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xeef2f4, transparent: true, opacity: 0.32, roughness: 0.9, side: THREE.DoubleSide }));
