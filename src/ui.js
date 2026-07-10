@@ -2,10 +2,10 @@
 // y export/import de la configuración.
 import { S, NORM, PARCELA, geo, DEFAULTS, scenarios } from './state.js';
 import { inPoly } from './parcela.js';
-import { currentVersion } from './versions.js';
+import { currentVersion, applyVersionTerrain } from './versions.js';
 import { planFootprints, planOutlineScene } from './proposta/casa1p.js';
+import { segonFootprints, segonOutlineScene } from './proposta/segon/casa2p.js';
 import { ocupacioDesglossada } from './proposta/normativa.js';
-import { applyPrimerTerrain } from './proposta/terreny.js';
 
 const GROUPS = [
   { title: 'Esculpir terreno (pincel)', items: [
@@ -157,8 +157,8 @@ export function initPanel({ rebuild, updateSun, compensar, resetAll, capture, to
         if (it.sun) updateSun();
         else if (it.valOnly) refreshVal();
         else if (!it.live) {
-          // en «Primer dibuix», rampa i cotes reestampen el terreny al DEM
-          if (currentVersion() === 'primer' && (it.id.startsWith('rampa') || it.id === 'cota' || it.id === 'cotaFront')) applyPrimerTerrain();
+          // a les propostes, rampa i cotes reestampen el terreny al DEM
+          if (currentVersion() !== 'solar' && (it.id.startsWith('rampa') || it.id === 'cota' || it.id === 'cotaFront')) applyVersionTerrain();
           rebuild();
         }
       });
@@ -260,6 +260,25 @@ export function updatePanelVersion(v) {
 }
 
 export function updateNormativaHUD() {
+  if (currentVersion() === 'segon') {
+    // Proposta Soterrani Unificat: volum compacte de 2 plantes (soterrani
+    // d'entrada + planta de vida). Sostre = 2 × petjada (criteri conservador:
+    // si el soterrani no computés, encara millor — pendent arquitecte).
+    const okC = 'var(--ok)', bad = 'var(--cut)';
+    const fp = segonFootprints();
+    const oc = ocupacioDesglossada(fp);
+    const o = document.getElementById('ocupTxt');
+    o.textContent = `${Math.round(oc.total)} m² · ${oc.pct.toFixed(0)}%`;
+    o.style.color = oc.dins ? okC : bad;
+    const e = document.getElementById('edifTxt');
+    const sostre = fp.tancat * 2;
+    e.textContent = Math.round(sostre) + ' m² (2 pl.)';
+    e.style.color = sostre <= NORM.edifMax + 0.5 ? okC : bad;
+    const dins = geo.ENV.length >= 3 && segonOutlineScene().every(p => inPoly(geo.ENV, p.x, p.z));
+    const v = document.getElementById('envTxt');
+    v.textContent = dins ? '✓ dins' : '⚠ fora'; v.style.color = dins ? okC : bad;
+    return;
+  }
   if (currentVersion() === 'primer') {
     // proposta 1 planta: ocupació desglossada 100/50/0 (criteri Marc,
     // pendent de contrastar amb l'arquitecte) + sostre = petjada tancada

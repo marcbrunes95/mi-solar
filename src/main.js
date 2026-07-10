@@ -9,6 +9,8 @@ import { initScene, renderer, scene, camera, controls, updateSun, onResize } fro
 import { buildTerrain, buildDEM, resetDEM } from './terrain.js';
 import { buildPad, buildHouse, clearHouse, buildPool } from './buildings.js';
 import { buildPlanHouse, clearPlanHouse } from './proposta/casa1p.js';
+import { buildSegonHouse, clearSegonHouse } from './proposta/segon/casa2p.js';
+import { buildSegon } from './proposta/segon/render2.js';
 import { initDecor, buildDecor } from './decor.js';
 import { initOverlays, buildOverlays } from './overlays.js';
 import { computeVolumes, cotaCompensacion } from './earthworks.js';
@@ -32,10 +34,13 @@ initOverlays(scene);
 function rebuild() {
   buildTerrain(scene);
   buildPad(scene);
-  if (currentVersion() === 'primer') { clearHouse(scene); buildPlanHouse(scene); }
-  else { clearPlanHouse(scene); buildHouse(scene); }
+  const v = currentVersion();
+  if (v === 'primer') { clearHouse(scene); clearSegonHouse(scene); buildPlanHouse(scene); }
+  else if (v === 'segon') { clearHouse(scene); clearPlanHouse(scene); buildSegonHouse(scene); }
+  else { clearPlanHouse(scene); clearSegonHouse(scene); buildHouse(scene); }
   buildPool(scene);
   buildProposta(scene);
+  buildSegon(scene);
   buildDecor(scene);
   buildOverlays();
   updateSun();

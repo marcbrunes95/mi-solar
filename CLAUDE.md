@@ -53,7 +53,7 @@ ejes en la escena: **N = −z, S = +z, E = +x, O = −x** (por tanto SE = +x,+z)
 
 ## 3. Estado actual de la app
 
-Vite + Three.js modular (ver `README.md`). **Dos versiones conmutables desde la
+Vite + Three.js modular (ver `README.md`). **Tres versiones conmutables desde la
 topbar** (persistidas en localStorage, cada una con su estado y su DEM):
 - **«El meu solar»** — la escena clásica (casa L/caja, explanada editable).
 - **«Primer dibuix»** — propuesta de Marc (2026-07-10): casa de **1 planta** con el
@@ -70,6 +70,17 @@ topbar** (persistidas en localStorage, cada una con su estado y su DEM):
   Ocupación desglosada 100/50/0 en el HUD. La casa va rotada −18,2° (paralela al
   MUR); el volumen de 18,6 m NO cabe entero en la zona edificable (210 m²; rectángulo
   máx. ~12×9) → el HUD marca «fora» honestamente; iterar forma con el arquitecto.
+- **«Segon dibuix» (Proposta Soterrani Unificat)** — Marc, 2026-07-11 (`src/proposta/segon/`):
+  plataforma ÚNICA a **150** hasta el límite, con **muro frontal unificado continuo
+  147→150** (1,2–3,3 m; supera los 2,5 — decisión explícita de Marc, pendiente
+  ordenanza); acceso rodado corto por la esquina C (148,7→150, ≈12 % en 12 m, con
+  puerta en el muro); **casa modular blanca de 2 plantas** 12,6×8,4 (soterrani
+  d'entrada a 150 con puerta de garaje + puerta independiente, planta de vida a
+  153 con panel de listones de madera + vidriera con cortinas), escalera exterior
+  150→153, coche blanco, jardín trasero a 153, piscina a 152 con tarima, palmeras,
+  helechos y gandules. **Plenamente normativa: ocupación 106 m² (13 %), sostre
+  212 ≤ 246, volumen DINS de la zona edificable (rot −12°).** Muros interiores
+  ≤ 2,5 m abancalados como siempre.
 
 Incluye:
 - Parcela reconstruida con su **forma real** (polígono triangular, lado calle curvo).

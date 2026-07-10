@@ -9,7 +9,7 @@ import { makeLabel } from '../scene.js';
 // textura procedural de formigó: gra + juntes horitzontals d'encofrat i
 // forats de tirants, com els murs de contenció reals
 let _concreteTex = null;
-function concreteTexture() {
+export function concreteTexture() {
   if (_concreteTex) return _concreteTex;
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d');
@@ -99,11 +99,17 @@ export function buildProposta(scene) {
   const lCasa = makeLabel(`Nivell casa · ${S.cota.toFixed(1)} m`, 7);
   lCasa.position.set(S.posX, S.cota + 1.1, S.posZ + 7.2); group.add(lCasa);
 
-  // murs com a PRISMES CONTINUS (dues cares + coronació + extrems tancats):
-  // coronació seguint el nivell retingut i base seguint el terreny, com un
-  // mur de contenció real. Trams consecutius (mostres a 0,5 m) s'encadenen;
-  // l'abancalament és un 2n prisma retirat 1,6 m cap al costat alt.
-  const runs = computeWallRuns();
+  // murs com a prismes continus (compartit amb el Segon dibuix)
+  buildWallPrisms(group, computeWallRuns(), wallM, capM);
+  scene.add(group);
+}
+
+// ---- constructor de MURS compartit entre versions ----
+// runs = [{x,z,ux,uz,nx,nz,len,base,walls:[{h,setback}]}] → prismes continus
+// (dues cares + coronació + extrems tancats) amb coronació seguint el nivell
+// retingut i base seguint el terreny; l'abancalament és un 2n prisma retirat
+// cap al costat alt. UVs: u = metres al llarg, v = metres d'alçada.
+export function buildWallPrisms(group, runs, wallM, capM) {
   const chains = [];
   let cur = null;
   for (const r of runs) {
@@ -111,7 +117,6 @@ export function buildProposta(scene) {
     if (last && Math.hypot(r.x - last.x, r.z - last.z) <= 1.2 && (r.ux * last.ux + r.uz * last.uz) > 0.8) cur.push(r);
     else { cur = [r]; chains.push(cur); }
   }
-  // cinta de quads amb UVs (u = metres al llarg del mur, v = metres d'alçada)
   const addStrip = (pts, mat, shadows) => {
     if (pts.length < 2) return;
     const pos = [], uv = [], SC = 2.2;
@@ -132,7 +137,6 @@ export function buildProposta(scene) {
   };
   const T = 0.35;   // gruix del mur
   for (const ch of chains) {
-    // punts de la cadena: inici de cada tram + final de l'últim
     const P = ch.map(r => r);
     const lastR = ch[ch.length - 1];
     P.push({ ...lastR, x: lastR.x + lastR.ux * lastR.len, z: lastR.z + lastR.uz * lastR.len });
@@ -156,7 +160,6 @@ export function buildProposta(scene) {
       addStrip(faceA, wallM, true);
       addStrip(faceB, wallM, false);
       addStrip(cap, capM, false);
-      // extrems tancats del prisma
       for (const end of [faceA[0] && [faceA[0], faceB[0]], faceA.length > 1 && [faceA[faceA.length - 1], faceB[faceB.length - 1]]]) {
         if (!end) continue;
         const [a, b] = end;
@@ -165,5 +168,4 @@ export function buildProposta(scene) {
       }
     }
   }
-  scene.add(group);
 }

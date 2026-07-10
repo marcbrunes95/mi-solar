@@ -102,7 +102,8 @@ export const DEFAULTS = {
   showRooms: 'on',      // etiquetes d'habitacions ('on'|'off')
   casaRot: 0,           // rotació de la casa-pla (graus; −18,2 = paral·lela al MUR)
   showTrees: 'on',      // arbres perimetrals ('on'|'off')
-  cotaFront: 149        // terrassa davantera de la casa (Primer dibuix)
+  cotaFront: 149,       // terrassa davantera de la casa (Primer dibuix)
+  poolCota: 0           // cota pròpia de la piscina (0 = segueix S.cota)
 };
 
 // Estado mutable (se modifica in-place; nunca se reasigna)

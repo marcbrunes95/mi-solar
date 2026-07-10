@@ -121,7 +121,7 @@ export function buildPool(scene) {
   if (poolGroup) { scene.remove(poolGroup); poolGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); poolGroup = null; }
   if (S.pool !== 'on') return;
   poolGroup = new THREE.Group();
-  const w = S.poolW, d = S.poolD, top = S.cota + 0.02;
+  const w = S.poolW, d = S.poolD, top = (S.poolCota || S.cota) + 0.02;
   // vaso de obra (visible si el terreno cae junto a la piscina: no queda "colgada")
   const shell = new THREE.Mesh(new THREE.BoxGeometry(w + 0.7, 1.6, d + 0.7), new THREE.MeshStandardMaterial({ color: 0xc9c2b4, roughness: 0.92 }));
   shell.position.set(0, top - 0.9, 0); shell.receiveShadow = true; shell.castShadow = true; poolGroup.add(shell);
