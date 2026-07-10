@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { S, geo } from './state.js';
 import { inPlot, inPad } from './parcela.js';
 import { TOPO_POINTS } from './topo.js';
+import { idwLocal } from './interp.js';
 
 // ---------- DEM (rejilla de alturas) ----------
 // Sembrado con los 94 PUNTOS REALES del aixecament topogràfic T-2631 (cotas
@@ -24,9 +25,7 @@ export function buildDEM() {
   for (let j = 0; j < nz; j++) {
     for (let i = 0; i < nx; i++) {
       const x = BB.minx + i * d, z = BB.minz + j * d;
-      let num = 0, den = 0;
-      for (const c of cps) { const w = 1 / ((x - c.x) ** 2 + (z - c.z) ** 2 + 0.5); num += w * c.h; den += w; }
-      h[j * nx + i] = num / den;
+      h[j * nx + i] = idwLocal(cps, x, z);
     }
   }
   geo.DEM = { x0: BB.minx, z0: BB.minz, dx: d, dz: d, nx, nz, h, base: h.slice() };
