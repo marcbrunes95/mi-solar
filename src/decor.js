@@ -1,7 +1,7 @@
 // Decoración del terreno: contorno de la parcela, zona edificable (retranqueos),
 // la calle (lado curvo) y la flecha del Norte.
 import * as THREE from 'three';
-import { geo } from './state.js';
+import { S, geo } from './state.js';
 import { heightAt } from './terrain.js';
 import { buildEnvelope, inPlot, inPad } from './parcela.js';
 import { makeLabel } from './scene.js';
@@ -60,7 +60,7 @@ export function buildDecor(scene) {
   decor.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(inner), new THREE.LineBasicMaterial({ color: 0x33d6be })));
 
   // árboles perimetrales (como el croquis): fuera de la explanada
-  buildTrees();
+  if (S.showTrees !== 'off') buildTrees();
 
   // etiquetas (se crean una vez y se reposicionan)
   const midI = Math.floor((geo.PLOT.streetFrom + geo.PLOT.streetTo) / 2);

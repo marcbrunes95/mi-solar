@@ -1,20 +1,30 @@
 // Murs de contenció de la proposta. Regla de Marc: cap mur > 2,5 m; si el
 // desnivell ho supera → 2 murs esglaonats amb banqueta enjardinada.
+// Contempla murs de DESMUNT (aguanten el terreny alt: trinxera de la rampa,
+// fons de la plataforma) i de REBLERT (aguanten terra aportada: terrassa 149).
 import { S } from '../state.js';
-import { baseHeightAt } from '../terrain.js';
-import { rampAxis } from './rampa.js';
-import { PLAT_POLY, inPlataforma } from './plataforma.js';
+import { rampAxis, rampHeightAt } from './rampa.js';
+import { PLAT_POLY, FRONT_POLY, inPlataforma, inFront } from './plataforma.js';
 import { finalPrimerHeight } from './terreny.js';
 
 export function wallSpec(drop, maxH = 2.5, bench = 1.6) {
   if (drop <= 0) return [];
   if (drop <= maxH) return [{ h: +drop.toFixed(2), setback: 0 }];
-  const h = +(drop / 2).toFixed(2);          // el nostre màxim real és ~3,8 → h ≤ 1,9
+  const h = +(drop / 2).toFixed(2);          // el nostre màxim real és ~4 → h ≤ 2
   return [{ h, setback: 0 }, { h, setback: bench }];
 }
 
-// mostreja una polilínia [{x,z}] cada 1 m; on el natural (2 m enllà de la
-// vora, cap al costat `outSign`) supera el final en > 0,4 m, emet tram de mur.
+// hi ha alguna superfície estampada (rampa/plataforma/terrassa) en aquest punt?
+function stamped(x, z) {
+  return (S.rampaOn && rampHeightAt(x, z) !== null) || inPlataforma(x, z) || inFront(x, z);
+}
+
+// mostreja una polilínia [{x,z}] cada 1 m comparant el nivell FINAL de dins i
+// de fora (2 m enllà, cap al costat `outSign`):
+//  · fora més alt (>0,4) → mur de desmunt, arrenca del nivell de dins
+//  · fora més baix (>0,4) → mur de reblert, arrenca del nivell de fora — només
+//    si el fora és terreny natural (si és una altra zona estampada, aquella
+//    vora ja emet el seu mur i evitem duplicar-lo)
 // nx/nz del tram apunten cap al costat ALT (on s'esglaona el 2n mur).
 function sampleEdge(pts, outSign, runs) {
   for (let i = 0; i + 1 < pts.length; i++) {
@@ -24,11 +34,26 @@ function sampleEdge(pts, outSign, runs) {
     const nx = -uz * outSign, nz = ux * outSign;
     for (let s = 0; s < L; s += 1.0) {
       const x = a.x + ux * s, z = a.z + uz * s;
-      const fin = finalPrimerHeight(x, z);
-      const drop = baseHeightAt(x + nx * 2, z + nz * 2) - fin;
-      if (drop > 0.4) runs.push({ x, z, ux, uz, nx, nz, len: Math.min(1.0, L - s), base: fin, walls: wallSpec(drop) });
+      // el nivell de dins es llegeix 1 m endins (més enllà de la banda del
+      // peu de mur, que és al nivell baix); el de fora, 2 m enfora
+      const fin = finalPrimerHeight(x - nx * 1.0, z - nz * 1.0);
+      const out = finalPrimerHeight(x + nx * 2, z + nz * 2);
+      const d = out - fin;
+      if (Math.abs(d) <= 0.4) continue;
+      if (d < 0 && stamped(x + nx * 2, z + nz * 2)) continue;
+      const len = Math.min(1.0, L - s);
+      const high = d > 0 ? { x: nx, z: nz } : { x: -nx, z: -nz };
+      runs.push({ x, z, ux, uz, nx: high.x, nz: high.z, len, base: Math.min(fin, out), walls: wallSpec(Math.abs(d)) });
     }
   }
+}
+
+// determina el signe del perpendicular que apunta cap a FORA d'un polígon
+function outwardSign(poly, insideFn) {
+  const a = poly[0], b = poly[1];
+  const L = Math.hypot(b.x - a.x, b.z - a.z);
+  const mx = (a.x + b.x) / 2 - (b.z - a.z) / L * 0.5, mz = (a.z + b.z) / 2 + (b.x - a.x) / L * 0.5;
+  return insideFn(mx, mz) ? -1 : 1;
 }
 
 export function computeWallRuns() {
@@ -43,11 +68,7 @@ export function computeWallRuns() {
       sampleEdge(edge, -side, runs);
     }
   }
-  // polígon de plataforma: determinar dinàmicament quin perpendicular és "fora"
-  const a = PLAT_POLY[0], b = PLAT_POLY[1];
-  const L = Math.hypot(b.x - a.x, b.z - a.z);
-  const mx = (a.x + b.x) / 2 - (b.z - a.z) / L * 0.5, mz = (a.z + b.z) / 2 + (b.x - a.x) / L * 0.5;
-  const outSign = inPlataforma(mx, mz) ? -1 : 1;
-  sampleEdge([...PLAT_POLY, PLAT_POLY[0]], outSign, runs);
+  sampleEdge([...PLAT_POLY, PLAT_POLY[0]], outwardSign(PLAT_POLY, inPlataforma), runs);
+  sampleEdge([...FRONT_POLY, FRONT_POLY[0]], outwardSign(FRONT_POLY, inFront), runs);
   return runs;
 }

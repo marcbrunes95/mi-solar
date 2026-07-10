@@ -4,9 +4,12 @@
 import { S, geo } from '../state.js';
 import { baseHeightAt, resetDEM } from '../terrain.js';
 import { rampHeightAt } from './rampa.js';
-import { inPlataforma, PLAT_POLY } from './plataforma.js';
+import { inPlataforma, PLAT_POLY, inFront, FRONT_POLY } from './plataforma.js';
 
-const BLEND = 2.0;   // m de transició plataforma→natural
+// banda al peu dels murs: dins de ±WALL_BAND de la vora d'un polígon, el DEM
+// pren el nivell BAIX. Així les "dents" de la graella (cel·la ~0,7 m) queden
+// darrere del mur i la seva silueta es veu neta, com un mur de contenció real.
+const WALL_BAND = 0.45;
 
 function distToPoly(poly, x, z) {
   let best = 1e9;
@@ -19,14 +22,17 @@ function distToPoly(poly, x, z) {
   return best;
 }
 
-// cota FINAL de la proposta en un punt: rampa ?? plataforma ?? transició ?? natural
+// cota FINAL de la proposta en un punt:
+// rampa ?? plataforma (S.cota) ?? terrassa davant (S.cotaFront) ?? natural,
+// amb la banda del peu de mur sempre al nivell baix (vegeu WALL_BAND)
 export function finalPrimerHeight(x, z) {
   const r = S.rampaOn ? rampHeightAt(x, z) : null;
   if (r !== null) return r;
   const nat = baseHeightAt(x, z);
-  if (inPlataforma(x, z)) return S.cota;
-  const d = distToPoly(PLAT_POLY, x, z);
-  if (d < BLEND) return S.cota + (nat - S.cota) * (d / BLEND);
+  const dP = distToPoly(PLAT_POLY, x, z), dF = distToPoly(FRONT_POLY, x, z);
+  if (inPlataforma(x, z)) return dP < WALL_BAND ? Math.min(nat, S.cota) : S.cota;
+  if (inFront(x, z)) return dF < WALL_BAND ? Math.min(nat, S.cotaFront) : S.cotaFront;
+  if (Math.min(dP, dF) < WALL_BAND) return Math.min(nat, dP <= dF ? S.cota : S.cotaFront);
   return nat;
 }
 

@@ -59,10 +59,14 @@ topbar** (persistidas en localStorage, cada una con su estado y su DEM):
 - **«Primer dibuix»** — propuesta de Marc (2026-07-10): casa de **1 planta** con el
   programa real (145 m² int. + porche 20 + garaje abierto 30 + trastero 8) definida
   *data-driven* en `src/proposta/casa1p.js` (habitaciones con etiquetas de m² reales,
-  cubierta ocultable), **plataforma a cota 151** estampada en el DEM
-  (`src/proposta/plataforma.js` + `terreny.js`), **rampa de coche al 12%** por el
-  lado del MUR («Oeste» legal, arranca a 148,74; `src/proposta/rampa.js`) y **muros
-  de contención ≤ 2,5 m** con abancalamiento automático (`src/proposta/murs.js`).
+  cubierta ocultable), **plataforma de la casa a cota 153** + **terraza delantera a
+  149** estampadas en el DEM (`src/proposta/plataforma.js` + `terreny.js`; el DEM
+  baja al nivel inferior en una banda de ±0,45 m al pie de cada muro para que su
+  silueta se vea limpia), **rampa de coche al 14%** por el lado del MUR («Oeste»
+  legal, arranca a 148,74; a 153 el 12% no llega — necesitaría 35,5 m y hay 32;
+  `src/proposta/rampa.js`) y **muros de contención ≤ 2,5 m** con abancalamiento
+  automático de desmonte Y de relleno (`src/proposta/murs.js`), dibujados como
+  cintas continuas con coronación (`render.js`). Sin árboles (S.showTrees).
   Ocupación desglosada 100/50/0 en el HUD. La casa va rotada −18,2° (paralela al
   MUR); el volumen de 18,6 m NO cabe entero en la zona edificable (210 m²; rectángulo
   máx. ~12×9) → el HUD marca «fora» honestamente; iterar forma con el arquitecto.

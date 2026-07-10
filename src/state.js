@@ -100,7 +100,9 @@ export const DEFAULTS = {
   rampaAmple: 3.2,      // m d'amplada
   showRoof: 'on',       // coberta de la casa-pla visible ('on'|'off')
   showRooms: 'on',      // etiquetes d'habitacions ('on'|'off')
-  casaRot: 0            // rotació de la casa-pla (graus; −18,2 = paral·lela al MUR)
+  casaRot: 0,           // rotació de la casa-pla (graus; −18,2 = paral·lela al MUR)
+  showTrees: 'on',      // arbres perimetrals ('on'|'off')
+  cotaFront: 149        // terrassa davantera de la casa (Primer dibuix)
 };
 
 // Estado mutable (se modifica in-place; nunca se reasigna)

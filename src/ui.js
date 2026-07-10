@@ -51,9 +51,10 @@ const GROUPS = [
     { id: 'solAz', label: 'Orientación del sol', min: 0, max: 360, step: 1, unit: '°', sun: true },
     { id: 'solAlt', label: 'Altura del sol', min: 5, max: 88, step: 1, unit: '°', sun: true },
   ] },
-  { title: 'Rampa (Primer dibuix)', ver: 'primer', items: [
+  { title: 'Rampa i terrasses (Primer dibuix)', ver: 'primer', items: [
     { id: 'rampaPend', label: 'Pendent de la rampa', min: 8, max: 18, step: 0.5, unit: '%' },
     { id: 'rampaAmple', label: 'Amplada de la rampa', min: 2.8, max: 4.5, step: 0.1, unit: 'm' },
+    { id: 'cotaFront', label: 'Cota terrassa davant', min: 146, max: 152, step: 0.5, unit: 'm' },
   ] },
   { title: 'Proposta (Primer dibuix)', ver: 'primer', items: [
     { id: 'showRoof', seg: [['on', 'Coberta'], ['off', 'Interior']], label: 'Veure coberta o interior' },
@@ -156,8 +157,8 @@ export function initPanel({ rebuild, updateSun, compensar, resetAll, capture, to
         if (it.sun) updateSun();
         else if (it.valOnly) refreshVal();
         else if (!it.live) {
-          // en «Primer dibuix», rampa i cota reestampen el terreny al DEM
-          if (currentVersion() === 'primer' && (it.id.startsWith('rampa') || it.id === 'cota')) applyPrimerTerrain();
+          // en «Primer dibuix», rampa i cotes reestampen el terreny al DEM
+          if (currentVersion() === 'primer' && (it.id.startsWith('rampa') || it.id === 'cota' || it.id === 'cotaFront')) applyPrimerTerrain();
           rebuild();
         }
       });

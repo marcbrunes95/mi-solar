@@ -10,3 +10,13 @@ export const PLAT_POLY = [
 ];
 
 export function inPlataforma(x, z) { return inPoly(PLAT_POLY, x, z); }
+
+// Terrassa DAVANTERA de la casa (cap al carrer, SE), aplanada a S.cotaFront
+// (149): comparteix la vora sud amb PLAT_POLY i acaba en un mur de contenció
+// que reté el reblert sobre el terreny natural (~147,3–148,1 a la vora).
+export const FRONT_POLY = [
+  { x: 11.0, z: 5.0 }, { x: 1.0, z: 10.0 }, { x: -9.0, z: 7.0 },
+  { x: -8.0, z: 11.0 }, { x: 4.0, z: 14.0 }, { x: 13.0, z: 7.0 }
+];
+
+export function inFront(x, z) { return inPoly(FRONT_POLY, x, z); }
