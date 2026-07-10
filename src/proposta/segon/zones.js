@@ -1,46 +1,50 @@
-// «Segon dibuix · Proposta Soterrani Unificat» — zonificació del terreny:
-//   · PLATAFORMA UNIFICADA a 150 (tota la meitat davantera, fins al carrer,
-//     retinguda per l'ÚNIC mur frontal massiu 147→150 que demana Marc)
-//   · JARDÍ posterior a S.cota (153, nivell de la planta de vida)
-//   · TERRASSA DE PISCINA a 152 (zona oest)
-//   · RAMPA D'ACCÉS curta: porta vora el cantó C (carrer a ~148,7) → només
-//     1,3 m de pujada fins a la plataforma (≈12 % en 11,7 m) — viable.
-import { S } from '../../state.js';
+// «Segon dibuix · Proposta Soterrani Unificat» (revisió 2026-07-11, segons
+// la imatge de referència de Marc):
+//   · PLATAFORMA UNIFICADA a 150 fins al carrer, amb l'ÚNIC mur frontal
+//     massiu 147→150 — el GARATGE s'hi encasta i obre DIRECTAMENT al carrer
+//     (cota ~146,9), sense cap rampa interior
+//   · CASA D'UNA PLANTA a 150 (dins la zona edificable) + piscina a 150 (O)
+//   · JARDÍ POSTERIOR ATERRASSAT: 151 (rere la casa) i 152 (fons), amb la
+//     part alta natural (fins a 155) continguda per murs ≤ 2,5 abancalats
+//   · ESCALA EXTERIOR pel mur (carrer → 150) vora el garatge
 import { inPoly, inPlot } from '../../parcela.js';
 import { baseHeightAt, resetDEM } from '../../terrain.js';
 import { geo } from '../../state.js';
 
-export const PLAT2 = 150, POOL2 = 152;
+export const PLAT2 = 150, G1 = 151, G2 = 152;
 
-// jardí posterior fins ARRAN dels límits del fons (si quedés franja a 150
-// vora l'àpex sortirien murs perimetrals de 5 m — vegeu test)
-export const GARDEN_POLY = [
-  { x: -13.6, z: -4.5 }, { x: -15.4, z: -18.5 }, { x: -9.5, z: -16.5 },
-  { x: 3.0, z: -12.3 }, { x: 10.8, z: -9.3 }, { x: 8.0, z: -6.5 }, { x: -4.0, z: -6.0 }
+// terrassa 151, immediatament darrere la casa (la vora frontal coincideix amb
+// la de G2 perquè no quedin franges de 152 tocant la casa ni murs duplicats)
+export const G1_POLY = [
+  { x: -4.0, z: -7.5 }, { x: 8.0, z: -6.8 }, { x: 10.8, z: -9.3 },
+  { x: 6.0, z: -11.5 }, { x: -6.0, z: -11.8 }
 ];
-export const POOL_POLY = [
-  { x: -12.0, z: -1.5 }, { x: -4.0, z: -1.0 }, { x: -3.5, z: 6.0 }, { x: -11.0, z: 7.5 }
+// terrassa 152, fins arran dels límits del fons (l'àpex natural queda contingut)
+export const G2_POLY = [
+  { x: -11.5, z: -8.0 }, { x: -15.4, z: -18.5 }, { x: -9.5, z: -16.5 },
+  { x: 3.0, z: -12.3 }, { x: 10.8, z: -9.3 }, { x: 8.0, z: -6.8 }, { x: -4.0, z: -7.5 }
 ];
 
-// accés rodat: porta al front est (carrer ≈148,7) → plataforma 150
-export const GATE = { x: 19.2, z: -3.4 };
-const DRIVE_END = { x: 8.2, z: 0.8 };
-const DL = Math.hypot(DRIVE_END.x - GATE.x, DRIVE_END.z - GATE.z);
-export const DRIVE = {
-  u: { x: (DRIVE_END.x - GATE.x) / DL, z: (DRIVE_END.z - GATE.z) / DL },
-  len: DL, half: 1.9
-};
+// GARATGE encastat al mur frontal (tram més baix del carrer, ~146,7–147,0)
+export const GARAGE = (() => {
+  const a = { x: -7.1, z: 17.8 }, b = { x: -1.0, z: 16.4 };   // punts 4→6 del carrer
+  const L = Math.hypot(b.x - a.x, b.z - a.z);
+  const u = { x: (b.x - a.x) / L, z: (b.z - a.z) / L };
+  let n = { x: -u.z, z: u.x };                                 // normal cap a DINS
+  if (n.x * -(a.x + b.x) / 2 + n.z * -(a.z + b.z) / 2 < 0) n = { x: -n.x, z: -n.z };
+  return { c: { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, u, n, half: 3.0, floor: 146.9, clear: 2.6, depth: 6.0 };
+})();
 
-export function gateH() { return baseHeightAt(GATE.x, GATE.z); }
-
-export function driveHeightAt(x, z) {
-  const dx = x - GATE.x, dz = z - GATE.z;
-  const s = dx * DRIVE.u.x + dz * DRIVE.u.z;
-  const t = Math.abs(dx * -DRIVE.u.z + dz * DRIVE.u.x);
-  if (s < -0.8 || s > DRIVE.len || t > DRIVE.half) return null;
-  const h0 = gateH();
-  return h0 + (PLAT2 - h0) * Math.min(1, Math.max(0, s) / DRIVE.len);
-}
+// ESCALA EXTERIOR pel mur, a l'est del garatge (carrer → 150)
+export const STAIR = (() => {
+  const a = { x: 2.3, z: 15.0 }, b = { x: 5.5, z: 13.3 };      // punts 7→9
+  const L = Math.hypot(b.x - a.x, b.z - a.z);
+  const u = { x: (b.x - a.x) / L, z: (b.z - a.z) / L };
+  let n = { x: -u.z, z: u.x };
+  if (n.x * -a.x + n.z * -a.z < 0) n = { x: -n.x, z: -n.z };   // cap a dins
+  return { p0: a, u, n, h0: baseH(a) };
+  function baseH(p) { return 147.25; }                         // cota real ~147,28
+})();
 
 const WALL_BAND = 0.45;
 function distToPoly(poly, x, z) {
@@ -57,17 +61,14 @@ function distToPoly(poly, x, z) {
 export function finalSegonHeight(x, z) {
   const nat = baseHeightAt(x, z);
   if (!inPlot(x, z)) return nat;
-  const dv = driveHeightAt(x, z);
-  if (dv !== null) return dv;
-  if (inPoly(GARDEN_POLY, x, z)) {
-    return distToPoly(GARDEN_POLY, x, z) < WALL_BAND ? Math.min(nat, S.cota) : S.cota;
+  if (inPoly(G1_POLY, x, z)) {
+    return distToPoly(G1_POLY, x, z) < WALL_BAND ? Math.min(nat, G1) : G1;
   }
-  if (inPoly(POOL_POLY, x, z)) {
-    return distToPoly(POOL_POLY, x, z) < WALL_BAND ? Math.min(nat, POOL2) : POOL2;
+  if (inPoly(G2_POLY, x, z)) {
+    return distToPoly(G2_POLY, x, z) < WALL_BAND ? Math.min(nat, G2) : G2;
   }
-  // falques residuals entre el jardí i el límit del fons: si el punt és alt i
-  // toca el jardí, s'hi assimila (evita murs perimetrals falsos de >4 m)
-  if (nat > 151.5 && distToPoly(GARDEN_POLY, x, z) < 1.4) return S.cota;
+  // falques residuals entre el jardí alt i el límit del fons: s'hi assimilen
+  if (nat > 151.5 && distToPoly(G2_POLY, x, z) < 1.4) return G2;
   return PLAT2;   // plataforma unificada fins al mur frontal
 }
 

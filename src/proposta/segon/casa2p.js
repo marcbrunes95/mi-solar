@@ -1,16 +1,18 @@
-// Casa del «Segon dibuix»: volum modular blanc de 2 plantes segons la imatge
-// de referència de Marc — SOTERRANI D'ENTRADA a la plataforma 150 (porta de
-// garatge + porta independent) i PLANTA DE VIDA a 153 amb panell de llistons
-// de fusta a l'esquerra i vidriera de sostre a terra amb cortines a la dreta.
+// Casa del «Segon dibuix» (revisió segons la imatge de referència de Marc):
+// PAVELLÓ D'UNA PLANTA a la plataforma 150 — volum blanc modular amb panell
+// de llistons de fusta al centre-esquerra, vidrieres de sostre a terra amb
+// cortines, coberta plana blanca amb vol i PORXO a l'oest sobre la tarima.
+// El garatge NO és aquí: està encastat al mur frontal, obrint al carrer.
 // Footprint 12,6 × 8,4 m (105,8 m²) — CAP DINS la zona edificable (rot −12°).
 import * as THREE from 'three';
 import { S } from '../../state.js';
 import { PLAT2 } from './zones.js';
 
-export const C2_W = 12.6, C2_D = 8.4, C2_BASE = PLAT2;   // soterrani a 150
+export const C2_W = 12.6, C2_D = 8.4;
 
+// petjades per a la normativa: 1 planta + porxo obert (computa 50%)
 export function segonFootprints() {
-  return { tancat: C2_W * C2_D, porxo: 0, garatge: 0 };   // garatge dins del volum
+  return { tancat: C2_W * C2_D, porxo: 20, garatge: 0 };
 }
 
 export function segonOutlineScene() {
@@ -20,7 +22,7 @@ export function segonOutlineScene() {
     .map(p => ({ x: S.posX + p.x * c + p.z * s, z: S.posZ - p.x * s + p.z * c }));
 }
 
-// textura de llistons de fusta verticals (façana superior esquerra)
+// textura de llistons de fusta verticals
 let _slats = null;
 function slatsTexture() {
   if (_slats) return _slats;
@@ -53,56 +55,44 @@ export function buildSegonHouse(scene) {
   clearSegonHouse(scene);
   houseG = new THREE.Group();
   const hw = C2_W / 2, hd = C2_D / 2;
-  const yB = C2_BASE;                 // terra soterrani (150)
-  const hB = S.cota - C2_BASE;        // alçada soterrani (3,0)
-  const yL = S.cota;                  // terra planta de vida (153)
-  const hL = 3.0;
+  const y0 = PLAT2;                    // terra de la casa (150)
+  const H = 3.1;                       // alçada del pavelló
 
   const white = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.85 });
-  const white2 = new THREE.MeshStandardMaterial({ color: 0xe7e3da, roughness: 0.85 });
   const glass = new THREE.MeshStandardMaterial({ color: 0x22303c, roughness: 0.1, metalness: 0.35 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x2c3036, roughness: 0.6 });
   const curtain = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.95, side: THREE.DoubleSide });
   const wood = new THREE.MeshStandardMaterial({ map: slatsTexture(), roughness: 0.8 });
-  const conc = new THREE.MeshStandardMaterial({ color: 0xd6d1c6, roughness: 0.9 });
   const box = (w, h, d, x, y, z, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; houseG.add(b); return b; };
 
-  // ---- SOTERRANI (150→153): cos blanc amb porta de garatge i porta d'entrada
-  box(C2_W, hB, C2_D, 0, yB + hB / 2, 0, white2);
-  // porta de garatge (façana frontal, meitat est) + brancals
-  box(3.6, 2.5, 0.12, 2.6, yB + 1.25, hd + 0.05, dark);
-  box(0.18, 2.5, 0.2, 0.7, yB + 1.25, hd + 0.05, white);
-  box(0.18, 2.5, 0.2, 4.5, yB + 1.25, hd + 0.05, white);
-  // porta d'entrada independent + finestreta del soterrani
-  box(1.05, 2.25, 0.12, -1.2, yB + 1.12, hd + 0.05, dark);
-  box(1.6, 0.7, 0.1, -3.9, yB + 1.9, hd + 0.05, glass);
+  // volum principal + sòcol
+  box(C2_W, H, C2_D, 0, y0 + H / 2, 0, white);
+  box(C2_W + 0.1, 0.3, C2_D + 0.1, 0, y0 + 0.15, 0, dark);
 
-  // ---- PLANTA DE VIDA (153→156), lleuger voladís cap al carrer
-  const ov = 0.7;   // voladís frontal
-  box(C2_W + 0.5, hL, C2_D + ov, 0.0, yL + hL / 2, ov / 2, white);
-  // panell de llistons de fusta (esquerra) — de sostre a terra
-  const woodP = box(5.4, hL - 0.5, 0.08, -3.2, yL + (hL - 0.5) / 2 + 0.22, hd + ov + 0.3, wood);
-  woodP.material.map.repeat.set(2.2, 1);
-  // vidriera de sostre a terra (dreta) amb muntants i cortines
-  box(6.0, hL - 0.55, 0.06, 3.1, yL + (hL - 0.55) / 2 + 0.24, hd + ov + 0.29, glass);
-  for (const mx of [0.6, 2.3, 4.0, 5.6]) box(0.07, hL - 0.55, 0.1, mx, yL + (hL - 0.55) / 2 + 0.24, hd + ov + 0.3, dark);
-  box(2.6, hL - 0.8, 0.03, 4.4, yL + (hL - 0.8) / 2 + 0.3, hd + ov + 0.2, curtain);   // cortina
-  box(1.4, hL - 0.8, 0.03, 1.3, yL + (hL - 0.8) / 2 + 0.3, hd + ov + 0.2, curtain);
-  // finestres laterals discretes
-  box(0.08, 1.2, 2.2, -hw - 0.28, yL + 1.7, -1.0, glass);
-  box(0.08, 1.2, 2.2, hw + 0.28, yL + 1.7, -1.0, glass);
-  // coberta plana amb cantell blanc i grava fosca
-  box(C2_W + 1.0, 0.28, C2_D + ov + 0.5, 0, yL + hL + 0.14, ov / 2, white);
-  box(C2_W + 0.7, 0.06, C2_D + ov + 0.2, 0, yL + hL + 0.31, ov / 2, dark);
+  // FAÇANA AL CARRER (local +z): llistons de fusta al centre-esquerra +
+  // vidriera de sostre a terra amb muntants i cortines a la dreta
+  box(4.8, H - 0.5, 0.08, -3.4, y0 + (H - 0.5) / 2 + 0.2, hd + 0.06, wood);
+  box(6.4, H - 0.55, 0.06, 2.6, y0 + (H - 0.55) / 2 + 0.22, hd + 0.05, glass);
+  for (const mx of [0.1, 1.9, 3.7, 5.5]) box(0.07, H - 0.55, 0.1, mx, y0 + (H - 0.55) / 2 + 0.22, hd + 0.06, dark);
+  box(2.4, H - 0.8, 0.03, 3.6, y0 + (H - 0.8) / 2 + 0.28, hd - 0.06, curtain);
+  box(1.3, H - 0.8, 0.03, 0.9, y0 + (H - 0.8) / 2 + 0.28, hd - 0.06, curtain);
 
-  // ---- ESCALA EXTERIOR destacada: plataforma 150 → jardí/planta de vida 153
-  const steps = 16, rise = (yL - yB) / steps, run = 0.29;
-  for (let i = 0; i < steps; i++) {
-    box(1.5, rise, run + 0.04, -hw - 1.1, yB + rise * (i + 0.5), hd - i * run, conc);
-  }
-  // llosa d'arribada + muret-barana blanc de l'escala
-  box(1.5, 0.15, 1.2, -hw - 1.1, yL + 0.075, hd - steps * run - 0.5, conc);
-  box(0.12, 1.0, steps * run + 1.6, -hw - 1.82, yB + (yL - yB) / 2 + 0.5, hd - (steps * run) / 2 - 0.2, white);
+  // façana posterior (jardí 151): finestres correguda + porta
+  box(5.6, 1.3, 0.08, -2.4, y0 + 1.9, -hd - 0.05, glass);
+  box(1.0, 2.2, 0.1, 3.4, y0 + 1.1, -hd - 0.05, dark);
+  // laterals: finestres discretes
+  box(0.08, 1.2, 2.4, -hw - 0.05, y0 + 1.8, 0.6, glass);
+  box(0.08, 1.2, 2.4, hw + 0.05, y0 + 1.8, -0.6, glass);
+
+  // coberta plana blanca amb vol + remat fosc
+  box(C2_W + 1.0, 0.26, C2_D + 1.0, 0, y0 + H + 0.13, 0, white);
+  box(C2_W + 0.7, 0.06, C2_D + 0.7, 0, y0 + H + 0.29, 0, dark);
+
+  // PORXO a l'oest (20 m²: 5,2 × 3,85): coberta que continua el pla de la
+  // casa sobre dos pilars, obert a la tarima i la piscina
+  const px = -hw - 2.6;   // centre del porxo (5,2/2 fora de la façana oest)
+  box(5.2, 0.22, C2_D - 0.55, px, y0 + H + 0.11, 0.2, white);
+  for (const pz of [hd - 0.7, -hd + 1.2]) box(0.22, H, 0.22, -hw - 4.9, y0 + H / 2, pz, dark);
 
   houseG.position.set(S.posX, 0, S.posZ);
   houseG.rotation.y = (S.casaRot || 0) * Math.PI / 180;

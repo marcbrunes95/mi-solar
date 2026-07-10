@@ -21,12 +21,13 @@ export const PRIMER_PRESET = {
 };
 
 export const SEGON_PRESET = {
-  // «Proposta Soterrani Unificat» (Marc, 2026-07-11): plataforma única a 150
-  // amb mur frontal continu 147→150, soterrani d'entrada a 150 amb garatge,
-  // planta de vida a 153, piscina a 152. El volum 12,6×8,4 CAP dins la zona
-  // edificable amb rotació −12° (proposta plenament normativa).
-  cota: 153, padOn: false, rampaOn: false, plantas: 2,
-  pool: 'on', poolW: 5, poolD: 4, poolX: -7.5, poolZ: 3, poolCota: 152,
+  // «Proposta Soterrani Unificat» (rev. imatge Marc, 2026-07-11): plataforma
+  // única a 150 amb mur frontal continu 147→150 i GARATGE encastat al mur
+  // obrint directament al carrer (~146,9); casa d'1 planta a 150 (12,6×8,4,
+  // rot −12° — CAP DINS la zona edificable), jardí aterrassat 151/152,
+  // piscina a 150 amb tarima. Proposta plenament normativa.
+  cota: 150, padOn: false, rampaOn: false, plantas: 1,
+  pool: 'on', poolW: 5, poolD: 4, poolX: -8.5, poolZ: 2.5, poolCota: 0,
   posX: -1, posZ: -3.5, casaRot: -12, showRoof: 'on', showRooms: 'off',
   showTrees: 'off'
 };
