@@ -1,0 +1,33 @@
+// Dues versions commutables del projecte: «El meu solar» (escena clàssica) i
+// «Primer dibuix» (proposta 1 planta + rampa). Cada versió guarda un snapshot
+// complet de S + una còpia del DEM esculpit, i es restauren en canviar.
+import { S, DEFAULTS, geo } from './state.js';
+import { applyPrimerTerrain } from './proposta/terreny.js';
+import { resetDEM } from './terrain.js';
+
+export const PRIMER_PRESET = {
+  cota: 151, padOn: false, rampaOn: true, rampaPend: 12, rampaAmple: 3.2,
+  plantas: 1, pool: 'on', poolW: 5, poolD: 4, poolX: -5, poolZ: 7,
+  posX: 1.5, posZ: -1.5, showRoof: 'on', showRooms: 'on'
+};
+
+const KEY = 'mi-solar-version';
+let cur = (typeof localStorage !== 'undefined' && localStorage.getItem(KEY) === 'primer') ? 'primer' : 'solar';
+const saved = { solar: null, primer: null };
+
+export function currentVersion() { return cur; }
+
+// aplicar la versió persistida a l'arrencada (després de buildPlot+buildDEM)
+export function initVersion() {
+  if (cur === 'primer') { Object.assign(S, DEFAULTS, PRIMER_PRESET); applyPrimerTerrain(); }
+}
+
+export function switchVersion(v, { rebuild }) {
+  if (v === cur) return;
+  saved[cur] = { snap: { ...S }, dem: geo.DEM.h.slice() };
+  cur = v; localStorage.setItem(KEY, v);
+  if (saved[v]) { Object.assign(S, saved[v].snap); geo.DEM.h.set(saved[v].dem); }
+  else if (v === 'primer') { Object.assign(S, DEFAULTS, PRIMER_PRESET); applyPrimerTerrain(); }
+  else { Object.assign(S, DEFAULTS); resetDEM(); }
+  rebuild();
+}

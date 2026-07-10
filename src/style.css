@@ -18,6 +18,10 @@ canvas{display:block;touch-action:none}
 .brand .s{display:block;margin-top:3px;font-size:10.5px;letter-spacing:.04em;color:var(--txt-faint)}
 .tools{pointer-events:auto;display:flex;gap:8px}
 .iconbtn{appearance:none;border:1px solid var(--line);background:rgba(22,29,36,.85);backdrop-filter:blur(8px);color:var(--txt);font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:9px 11px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.verseg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:rgba(22,29,36,.85);backdrop-filter:blur(8px)}
+.verseg button{appearance:none;background:transparent;color:var(--txt-dim);border:0;padding:9px 11px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;cursor:pointer;white-space:nowrap}
+.verseg button.on{background:var(--accent);color:var(--ink);font-weight:700}
+@media (max-width:620px){.verseg button{padding:8px 7px;font-size:10px}}
 .iconbtn:hover{border-color:var(--accent-deep);color:var(--accent)}
 .iconbtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
 #hud{position:fixed;left:14px;bottom:14px;z-index:25;width:min(322px,calc(100vw - 28px));background:rgba(20,27,33,.92);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px}

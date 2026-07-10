@@ -91,7 +91,15 @@ export const DEFAULTS = {
 
   // Sol
   solAz: 175,
-  solAlt: 50
+  solAlt: 50,
+
+  // Versió «Primer dibuix» (proposta 1 planta + rampa)
+  padOn: true,          // explanada rectangular clàssica (versió solar)
+  rampaOn: false,       // rampa del costat «Oest» legal (MUR, segment C→A)
+  rampaPend: 12,        // % pendent
+  rampaAmple: 3.2,      // m d'amplada
+  showRoof: 'on',       // coberta de la casa-pla visible ('on'|'off')
+  showRooms: 'on'       // etiquetes d'habitacions ('on'|'off')
 };
 
 // Estado mutable (se modifica in-place; nunca se reasigna)

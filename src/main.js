@@ -14,10 +14,12 @@ import { computeVolumes, cotaCompensacion } from './earthworks.js';
 import { initPanel, updateBalanceHUD, updateNormativaHUD, syncControls, setControl } from './ui.js';
 import { initSculpt, setSculpt, isSculpting, sculptTick } from './sculpt.js';
 import { initMeasure } from './measure.js';
+import { initVersion, switchVersion, currentVersion } from './versions.js';
 
-// 1) geometría de la parcela + malla de alturas editable (DEM)
+// 1) geometría de la parcela + malla de alturas editable (DEM) + versión persistida
 buildPlot();
 buildDEM();
+initVersion();
 
 // 2) escena
 initScene(document.getElementById('app'));
@@ -73,8 +75,16 @@ function capture() {
   a.click();
 }
 
-// 4) panel de control + pincel de esculpido
+// 4) panel de control + pincel de esculpido + commutador de versions
 initPanel({ rebuild, updateSun, compensar, resetAll, capture, toggleSculpt, restoreTopo });
+const verBtns = document.querySelectorAll('#verSeg button');
+const markVer = () => verBtns.forEach(x => x.classList.toggle('on', x.dataset.v === currentVersion()));
+verBtns.forEach(b => b.addEventListener('click', () => {
+  switchVersion(b.dataset.v, { rebuild });
+  syncControls();
+  markVer();
+}));
+markVer();
 initSculpt({ renderer, camera, controls, onEdit: lightEdit, onEditEnd: rebuild });
 initMeasure({ renderer, camera });
 
