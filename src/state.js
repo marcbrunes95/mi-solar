@@ -99,7 +99,8 @@ export const DEFAULTS = {
   rampaPend: 12,        // % pendent
   rampaAmple: 3.2,      // m d'amplada
   showRoof: 'on',       // coberta de la casa-pla visible ('on'|'off')
-  showRooms: 'on'       // etiquetes d'habitacions ('on'|'off')
+  showRooms: 'on',      // etiquetes d'habitacions ('on'|'off')
+  casaRot: 0            // rotació de la casa-pla (graus; −18,2 = paral·lela al MUR)
 };
 
 // Estado mutable (se modifica in-place; nunca se reasigna)

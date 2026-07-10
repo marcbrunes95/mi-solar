@@ -2,6 +2,10 @@
 // y export/import de la configuración.
 import { S, NORM, PARCELA, geo, DEFAULTS, scenarios } from './state.js';
 import { inPoly } from './parcela.js';
+import { currentVersion } from './versions.js';
+import { planFootprints, planOutlineScene } from './proposta/casa1p.js';
+import { ocupacioDesglossada } from './proposta/normativa.js';
+import { applyPrimerTerrain } from './proposta/terreny.js';
 
 const GROUPS = [
   { title: 'Esculpir terreno (pincel)', items: [
@@ -46,6 +50,14 @@ const GROUPS = [
   { title: 'Sol', items: [
     { id: 'solAz', label: 'Orientación del sol', min: 0, max: 360, step: 1, unit: '°', sun: true },
     { id: 'solAlt', label: 'Altura del sol', min: 5, max: 88, step: 1, unit: '°', sun: true },
+  ] },
+  { title: 'Rampa (Primer dibuix)', ver: 'primer', items: [
+    { id: 'rampaPend', label: 'Pendent de la rampa', min: 8, max: 18, step: 0.5, unit: '%' },
+    { id: 'rampaAmple', label: 'Amplada de la rampa', min: 2.8, max: 4.5, step: 0.1, unit: 'm' },
+  ] },
+  { title: 'Proposta (Primer dibuix)', ver: 'primer', items: [
+    { id: 'showRoof', seg: [['on', 'Coberta'], ['off', 'Interior']], label: 'Veure coberta o interior' },
+    { id: 'showRooms', seg: [['on', 'Sí'], ['off', 'No']], label: 'Etiquetes de peces' },
   ] },
 ];
 
@@ -114,6 +126,7 @@ export function initPanel({ rebuild, updateSun, compensar, resetAll, capture, to
 
   GROUPS.forEach(g => {
     const gd = document.createElement('div'); gd.className = 'group';
+    gd.dataset.ver = g.ver || 'all';
     gd.innerHTML = `<div class="gtitle"><span class="bar-i"></span>${g.title}</div>`;
     g.items.forEach(it => {
       if (it.seg) {
@@ -142,7 +155,11 @@ export function initPanel({ rebuild, updateSun, compensar, resetAll, capture, to
         lab.textContent = fmt(inp.value) + (it.unit ? (' ' + it.unit) : '');
         if (it.sun) updateSun();
         else if (it.valOnly) refreshVal();
-        else if (!it.live) rebuild();
+        else if (!it.live) {
+          // en «Primer dibuix», rampa i cota reestampen el terreny al DEM
+          if (currentVersion() === 'primer' && (it.id.startsWith('rampa') || it.id === 'cota')) applyPrimerTerrain();
+          rebuild();
+        }
       });
     });
     cont.appendChild(gd);
@@ -234,7 +251,32 @@ export function updateBalanceHUD(cut, fill) {
   updateValuation();
 }
 
+// mostrar només els grups del panell que pertoquen a la versió activa
+export function updatePanelVersion(v) {
+  document.querySelectorAll('#controls .group').forEach(g => {
+    g.style.display = (g.dataset.ver === 'all' || g.dataset.ver === v) ? '' : 'none';
+  });
+}
+
 export function updateNormativaHUD() {
+  if (currentVersion() === 'primer') {
+    // proposta 1 planta: ocupació desglossada 100/50/0 (criteri Marc,
+    // pendent de contrastar amb l'arquitecte) + sostre = petjada tancada
+    const okC = 'var(--ok)', bad = 'var(--cut)';
+    const fp = planFootprints();
+    const oc = ocupacioDesglossada(fp);
+    const o = document.getElementById('ocupTxt');
+    o.textContent = `${Math.round(oc.total)} m² (${Math.round(oc.tancat)}+${Math.round(oc.porxo50)}+0) · ${oc.pct.toFixed(0)}%`;
+    o.style.color = oc.dins ? okC : bad;
+    o.title = 'tancat 100% + porxo 50% + garatge obert 0% (criteri pendent de confirmar)';
+    const e = document.getElementById('edifTxt');
+    e.textContent = Math.round(fp.tancat) + ' m²';
+    e.style.color = fp.tancat <= NORM.edifMax + 0.5 ? okC : bad;
+    const dins = geo.ENV.length >= 3 && planOutlineScene().every(p => inPoly(geo.ENV, p.x, p.z));
+    const v = document.getElementById('envTxt');
+    v.textContent = dins ? '✓ dins' : '⚠ fora'; v.style.color = dins ? okC : bad;
+    return;
+  }
   // huella real: la L descuenta la muesca de la esquina SE
   const foot = S.fW * S.fD * (S.shape === 'L' ? (1 - S.notch * S.notch) : 1);
   const ocupP = foot / NORM.areaSolar * 100, edif = foot * S.plantas;

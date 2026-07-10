@@ -50,11 +50,13 @@ export function planFootprints() {
   return { tancat: ENV_W * ENV_D + a.traster, porxo: a.porxo, garatge: a.garatge };
 }
 
-// perímetre del volum tancat en coords d'escena (control dins/fora)
+// perímetre del volum tancat en coords d'escena (control dins/fora),
+// aplicant la mateixa rotació que el render (rotation.y = casaRot)
 export function planOutlineScene() {
   const hw = ENV_W / 2, hd = ENV_D / 2;
+  const th = (S.casaRot || 0) * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
   return [{ x: -hw, z: -hd }, { x: hw, z: -hd }, { x: hw, z: hd }, { x: -hw, z: hd }]
-    .map(p => ({ x: p.x + S.posX, z: p.z + S.posZ }));
+    .map(p => ({ x: S.posX + p.x * c + p.z * s, z: S.posZ - p.x * s + p.z * c }));
 }
 
 function label(text, x, y, z, group) {
@@ -122,6 +124,7 @@ export function buildPlanHouse(scene) {
   }
 
   houseG.position.set(S.posX, 0, S.posZ);
+  houseG.rotation.y = (S.casaRot || 0) * Math.PI / 180;
   houseG.userData.kind = 'casa';
   scene.add(houseG);
 }

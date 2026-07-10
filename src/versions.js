@@ -8,7 +8,10 @@ import { resetDEM } from './terrain.js';
 export const PRIMER_PRESET = {
   cota: 151, padOn: false, rampaOn: true, rampaPend: 12, rampaAmple: 3.2,
   plantas: 1, pool: 'on', poolW: 5, poolD: 4, poolX: -5, poolZ: 7,
-  posX: 0.5, posZ: -2.0, showRoof: 'on', showRooms: 'on'
+  // posició i rotació: paral·lela al costat MUR (com a l'esbós de l'arquitecte);
+  // és la posició de MÍNIMA invasió dels retranqueigs — el volum de 18,6 m no
+  // cap sencer dins la zona edificable (210 m²): tema a iterar amb l'arquitecte
+  posX: -2, posZ: -4.75, casaRot: -18.2, showRoof: 'on', showRooms: 'on'
 };
 
 const KEY = 'mi-solar-version';

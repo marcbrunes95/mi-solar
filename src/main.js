@@ -12,7 +12,7 @@ import { buildPlanHouse, clearPlanHouse } from './proposta/casa1p.js';
 import { initDecor, buildDecor } from './decor.js';
 import { initOverlays, buildOverlays } from './overlays.js';
 import { computeVolumes, cotaCompensacion } from './earthworks.js';
-import { initPanel, updateBalanceHUD, updateNormativaHUD, syncControls, setControl } from './ui.js';
+import { initPanel, updateBalanceHUD, updateNormativaHUD, updatePanelVersion, syncControls, setControl } from './ui.js';
 import { initSculpt, setSculpt, isSculpting, sculptTick } from './sculpt.js';
 import { initMeasure } from './measure.js';
 import { initVersion, switchVersion, currentVersion } from './versions.js';
@@ -87,8 +87,10 @@ verBtns.forEach(b => b.addEventListener('click', () => {
   switchVersion(b.dataset.v, { rebuild });
   syncControls();
   markVer();
+  updatePanelVersion(currentVersion());
 }));
 markVer();
+updatePanelVersion(currentVersion());
 initSculpt({ renderer, camera, controls, onEdit: lightEdit, onEditEnd: rebuild });
 initMeasure({ renderer, camera });
 
