@@ -1,6 +1,6 @@
 // Panel de control (drawer), tarjetas informativas, HUD de tierras y normativa,
 // y export/import de la configuración.
-import { S, NORM, geo, DEFAULTS, scenarios } from './state.js';
+import { S, NORM, PARCELA, geo, DEFAULTS, scenarios } from './state.js';
 import { inPoly } from './parcela.js';
 
 const GROUPS = [
@@ -94,11 +94,11 @@ export function initPanel({ rebuild, updateSun, compensar, resetAll, capture, to
   const card1 = document.createElement('div'); card1.className = 'pcard';
   const tg = (key, name, val) => `<div class="pr tog ${S[key] ? 'on' : ''}" data-key="${key}"><span><i class="eye"></i>${name}</span><b>${val}</b></div>`;
   card1.innerHTML = `<div class="pt">PARCELA · FINCA 5612</div>
-    <div class="pr"><span>Superficie</span><b id="pArea">${Math.round(geo.PLOT.area)} m²</b></div>
-    ${tg('showEdges', 'Lados rectos', '37,62 · 38,28 m')}
-    ${tg('showStreet', 'Lado calle (curvo)', '42,64 m')}
-    ${tg('showContours', 'Desnivel · curvas', '~146–154 m')}
-    <div class="note">Toca las filas con ojo para mostrar/ocultar esa capa en el 3D. Forma fija (Nota Simple); el desnivel sale de las curvas de nivel (~8 m).</div>`;
+    <div class="pr"><span>Superficie</span><b id="pArea">${PARCELA.area.toFixed(2).replace('.', ',')} m²</b></div>
+    ${tg('showEdges', 'Lados rectos', PARCELA.Lnorte.toFixed(2).replace('.', ',') + ' · ' + PARCELA.Loeste.toFixed(2).replace('.', ',') + ' m')}
+    ${tg('showStreet', 'Lado calle (curvo)', PARCELA.Lcalle.toFixed(2).replace('.', ',') + ' m')}
+    ${tg('showContours', 'Desnivel · curvas', '~146–155 m')}
+    <div class="note">Toca las filas con ojo para mostrar/ocultar esa capa en el 3D. Forma REAL del topográfico T-2631; el desnivel sale de sus 94 puntos con cota (~9 m).</div>`;
   cont.appendChild(card1);
   card1.querySelectorAll('.pr.tog').forEach(row => row.addEventListener('click', () => {
     const k = row.dataset.key; S[k] = !S[k]; row.classList.toggle('on', S[k]); rebuild();

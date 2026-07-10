@@ -6,22 +6,14 @@
 import * as THREE from 'three';
 import { S, geo } from './state.js';
 import { inPlot, inPad } from './parcela.js';
+import { TOPO_POINTS } from './topo.js';
 
 // ---------- DEM (rejilla de alturas) ----------
-// Puntos de control leídos a mano de la FITXA URBANÍSTICA (curvas 146–154):
-// el terreno SUBE hacia el fondo (esquina interior) y BAJA hacia la calle.
-// Aproximación hasta cargar el DXF/topográfico real; el pincel permite afinar.
+// Sembrado con los 94 PUNTOS REALES del aixecament topogràfic T-2631 (cotas
+// 146,35–155,28 m): el terreno SUBE hacia el fondo (NW) y BAJA hacia la calle
+// (SE). buildDEM() los interpola (IDW) sobre la rejilla; el pincel afina.
 function seedPoints() {
-  const p = geo.PLOT.pts, n = p.length;
-  const A = p[0], B = p[1], C = p[n - 1];                 // A=fondo · B,C=esquinas de calle
-  const mid = p[Math.floor((1 + (n - 1)) / 2)];           // centro del arco (calle)
-  return [
-    { x: A.x, z: A.z, h: 153.6 },
-    { x: B.x, z: B.z, h: 147.6 },
-    { x: C.x, z: C.z, h: 151.0 },
-    { x: mid.x, z: mid.z, h: 147.2 },
-    { x: 0, z: 0, h: 150.3 }
-  ];
+  return TOPO_POINTS;
 }
 
 export function buildDEM() {

@@ -35,20 +35,24 @@ Pla "Can Gordé"):
 **Programa previsto:** vivienda ~**206 m²** (al límite de edificabilidad), garaje
 **39,6 m²** (en planta soterrani, aún no modelado), piscina **20 m²**.
 
-**Topográfico:** cotas ~**146–154 m** (≈ 8 m de desnivel); el terreno **baja hacia la
-calle (SE)** y **sube hacia el fondo (NW)**. Las cotas exactas / vértices UTM **aún no
-están cargados** (hoy la pendiente se modela de forma paramétrica). Convención de ejes
-en la escena: **N = −z, S = +z, E = +x, O = −x** (por tanto SE = +x,+z).
+**Topográfico:** aixecament **T-2631** (juny 2026) ya **cargado** (`src/topo.js`,
+extraído del DWG oficial). Cotas reales **146,35–155,28 m** (≈ 8,9 m de desnivel); el
+terreno **baja hacia la calle (SE)** y **sube hacia el fondo (NW)**. El límite de
+parcela (capa PG-LP) y los **94 puntos con cota** están en coordenadas de escena
+centradas en el centroide (origen UTM ETRS89 31N: X≈435791,11 Y≈4604518,91). El
+topográfico mide **820,56 m²** y lados **37,49 / 38,28 m** rectos y **42,68 m** (arco de
+calle) — coincide con la Nota Simple (821,09 m²) dentro de tolerancia. Convención de
+ejes en la escena: **N = −z, S = +z, E = +x, O = −x** (por tanto SE = +x,+z).
 
 ## 3. Estado actual de la app
 
 Vite + Three.js modular (ver `README.md`). Incluye:
 - Parcela reconstruida con su **forma real** (polígono triangular, lado calle curvo).
-- Terreno como **malla de alturas editable (DEM)** en cotas absolutas (~146–154 m):
+- Terreno como **malla de alturas editable (DEM)** en cotas absolutas (146,35–155,28 m):
   `geo.DEM` es la rejilla; `heightAt()` la lee por interpolación bilineal y
   `baseHeightAt()` da el terreno ORIGINAL (referencia del movimiento de tierras). El
-  DEM se siembra con las **cotas leídas a mano de la FITXA** (`seedPoints()` en
-  `terrain.js`, aproximación hasta cargar el DXF/topográfico real). Material tipo
+  DEM se siembra (IDW) con los **94 puntos con cota REALES del topográfico T-2631**
+  (`TOPO_POINTS` en `src/topo.js`, vía `seedPoints()` en `terrain.js`). Material tipo
   césped que asoma como tierra en las pendientes; malla coloreada por desmonte (rojo)
   / terraplén (azul). El material del terreno es **DoubleSide** (necesario para que el
   raycast del pincel impacte; las caras tienen winding hacia abajo).
@@ -78,7 +82,8 @@ Datos de la parcela aislados en `src/state.js` (`PARCELA`, `NORM`, `COTA_BASE`, 
 `terrain.js` (relieve+color) · `earthworks.js` (volúmenes) · `buildings.js`
 (explanada/casa/piscina) · `decor.js` (contorno/calle/árboles/cardinales) ·
 `overlays.js` (curvas de nivel + resaltados toggleables) · `scene.js` (Three.js) ·
-`ui.js` (panel/HUD) · `main.js` (orquestación).
+`ui.js` (panel/HUD) · `main.js` (orquestación) · `topo.js` (datos REALES del
+topográfico T-2631: límite de parcela + 94 puntos con cota, extraídos del DWG).
 
 ## 4. Principios / reglas de trabajo
 
@@ -92,9 +97,10 @@ Datos de la parcela aislados en `src/state.js` (`PARCELA`, `NORM`, `COTA_BASE`, 
 
 ## 5. Roadmap (mejoras buscadas, por prioridad)
 
-1. **Curvas de nivel reales:** cargar las cotas/malla del topográfico (o coords UTM del
-   Catastro) para una superficie fiel y m³ de tierras fiables. *(Hoy las curvas se
-   derivan del campo paramétrico `heightAt`, no del topográfico real.)*
+1. ~~**Curvas de nivel reales**~~ ✅ **HECHO:** el topográfico T-2631 está cargado
+   (`src/topo.js`) — límite de parcela real + DEM sembrado con 94 puntos con cota
+   reales. *Pendiente opcional:* usar las polilíneas de curvas (capas CV/CVD del DWG)
+   directamente en vez de derivarlas del DEM, para curvas aún más fieles.
 2. **Distribución interior:** a partir del programa (nº dormitorios, baños, cocina abierta/cerrada,
    despacho, garaje, orientaciones preferidas), proponer una **planta** que respete los ~206 m²
    y la zona edificable.

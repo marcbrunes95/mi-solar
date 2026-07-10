@@ -4,22 +4,26 @@
 //  Finca 5612 · Ref. catastral 5849052DG3054N0001FJ
 //  Carrer del Pilar 37B, Lliçà de Vall (Vallès Oriental)
 // ============================================================
+import { TOPO_MEAS } from './topo.js';
 
-// Geometría legal de la parcela (Nota Simple): triángulo con un lado
-// curvo (la calle). Lados rectos 37,62 (N) y 38,28 (O); lado calle 42,64
-// (arco). Superficie 821,09 m². thetaDeg controla el ángulo en la esquina NO.
+// Geometría REAL de la parcela, medida en el aixecament topogràfic T-2631
+// (juny 2026) — coincide con la Nota Simple (821,09 m²) dentro de la
+// tolerancia del topográfico. Triángulo con un lado curvo (la calle):
+// lados rectos 37,49 y 38,28 m, lado calle 42,68 m (arco) / 39,82 (cuerda),
+// superficie 820,56 m². La forma exacta se carga desde TOPO_BOUNDARY
+// (src/topo.js); estos valores son los rótulos del plano para las etiquetas.
 export const PARCELA = {
-  Lnorte: 37.62,
-  Loeste: 38.28,
-  Lcalle: 42.64,
-  area: 821.09,
-  thetaDeg: 55
+  Lnorte: TOPO_MEAS.lNord,   // costat recte veí  A→B
+  Loeste: TOPO_MEAS.lOest,   // costat recte veí  C→A
+  Lcalle: TOPO_MEAS.calleArc,
+  area: TOPO_MEAS.area
 };
 
-// Cota MÁS BAJA del terreno natural (curvas de nivel ~146–154 m, ~8 m de
-// desnivel). heightAt() trabaja en cotas ABSOLUTAS, igual que S.cota, la
-// explanada y la casa: terreno ∈ [COTA_BASE, COTA_BASE + desnivel].
-export const COTA_BASE = 146;
+// Cota MÁS BAJA del terreno natural. El topográfico da cotas reales
+// 146,35–155,28 m (~8,9 m de desnivel); baja hacia la calle (SE) y sube
+// hacia el fondo (NW). heightAt() trabaja en cotas ABSOLUTAS igual que
+// S.cota, la explanada y la casa. El DEM se siembra con TOPO_POINTS.
+export const COTA_BASE = 146.35;
 
 // Normativa urbanística (Fitxa, clau 3D · ciutat jardí, Pla "Can Gordé")
 export const NORM = {
@@ -33,7 +37,7 @@ export const NORM = {
 // Valores por defecto editables desde el panel.
 export const DEFAULTS = {
   // Terreno (la forma es fija; estos parámetros modelan el relieve)
-  desnivel: 7.5,      // ~8 m según las curvas de nivel (cotas ~146–154)
+  desnivel: 8.9,      // ~8,9 m según el topográfico (cotas 146,35–155,28)
   subeAz: 315,        // sube hacia el NO (baja hacia la calle, SE). 0=N 90=E 180=S 270=O
   irregular: 0.4,
 
@@ -42,7 +46,7 @@ export const DEFAULTS = {
   sbNord: 5,          // lindero Norte (vecino nº 39)
   sbOest: 5,          // lindero Oeste (vecino nº 37)
 
-  // Explanada (la cota se mueve en el entorno real ~146–154 m)
+  // Explanada (la cota se mueve en el entorno real ~146–155 m)
   cota: 150.0,
   margen: 1.5,
   posX: 0,
