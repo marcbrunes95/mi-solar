@@ -106,8 +106,8 @@ export function initPanel({ rebuild, updateSun, compensar, resetAll, capture, to
 
   const card2 = document.createElement('div'); card2.className = 'pcard';
   card2.innerHTML = `<div class="pt amber">NORMATIVA · CLAU 3D (ciutat jardí)</div>
-    <div class="pr"><span>Ocupació màx.</span><b>20% · 164 m²</b></div>
-    <div class="pr"><span>Edificabilitat</span><b>0,25 · 205 m²</b></div>
+    <div class="pr"><span>Ocupació màx.</span><b>20% · 164,11 m²</b></div>
+    <div class="pr"><span>Sostre màx. (0,30)</span><b>246,17 m²</b></div>
     <div class="pr"><span>Parcel·la mín.</span><b>600 m²</b></div>
     <div class="note">Retranqueos editables abajo. La fitxa indica 10 m a calle y 5 m a vecinos; confirma cuál lindero recto es el "fondo" si exige 10 m.</div>`;
   cont.appendChild(card2);

@@ -25,13 +25,15 @@ export const PARCELA = {
 // S.cota, la explanada y la casa. El DEM se siembra con TOPO_POINTS.
 export const COTA_BASE = 146.35;
 
-// Normativa urbanística (Fitxa, clau 3D · ciutat jardí, Pla "Can Gordé")
+// Normativa urbanística clau 3D — taula PGOU març 2025 (aportada por Marc),
+// recalculada sobre los 820,56 m² del topográfico T-2631. NO tocar sin fuente.
 export const NORM = {
-  areaSolar: 821.09,
-  ocupPct: 20,        // ocupación máxima (% de suelo)
-  edifRatio: 0.25,    // edificabilidad (m² techo / m² suelo)
-  ocupMax: 164.2,     // 20% de 821 m²
-  edifMax: 205.25     // 0,25 × 821 m²
+  areaSolar: 820.56,
+  ocupPct: 20,          // ocupación máxima (% de suelo)
+  ocupMax: 164.11,      // 20% de 820,56
+  edifRatio: 0.30,      // m² techo / m² suelo (PGOU 2025; la fitxa antigua decía 0,25)
+  edifMax: 246.17,      // 0,30 × 820,56
+  espaiLliure: 287.20   // espai lliure agrupat mínimo (35%)
 };
 
 // Valores por defecto editables desde el panel.
