@@ -41,23 +41,43 @@ export function buildDecor(scene) {
     decor.add(eline);
   }
 
-  // calle (ribbon sobre el lado curvo)
-  const inner = [], outer = [], rw = 3.2;
+  // calle (asfalto ancho + bordillo + línea central discontinua, a cotas REALES)
+  const inner = [], outer = [], mid = [], rw = 4.6;
   for (let i = geo.PLOT.streetFrom; i <= geo.PLOT.streetTo; i++) {
     const p = geo.PLOT.pts[i]; const L = Math.hypot(p.x, p.z) || 1; const ox = p.x / L, oz = p.z / L;
-    inner.push(new THREE.Vector3(p.x, heightAt(p.x, p.z) + 0.03, p.z));
+    const hIn = heightAt(p.x, p.z);
+    inner.push(new THREE.Vector3(p.x, hIn + 0.03, p.z));
     const oxp = p.x + ox * rw, ozp = p.z + oz * rw;
     outer.push(new THREE.Vector3(oxp, heightAt(oxp, ozp) + 0.03, ozp));
+    mid.push(new THREE.Vector3(p.x + ox * rw * 0.5, (hIn + heightAt(oxp, ozp)) / 2 + 0.1, p.z + oz * rw * 0.5));
   }
-  const pos = [];
-  for (let i = 0; i < inner.length - 1; i++) {
-    const a = inner[i], b = inner[i + 1], c = outer[i + 1], d = outer[i];
-    pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, a.x, a.y, a.z, c.x, c.y, c.z, d.x, d.y, d.z);
-  }
-  const sg = new THREE.BufferGeometry();
-  sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.computeVertexNormals();
-  decor.add(new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ color: 0x40454c, roughness: 0.95, side: THREE.DoubleSide })));
-  decor.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(inner), new THREE.LineBasicMaterial({ color: 0x33d6be })));
+  const ribbon = (A, B, mat) => {
+    const pos = [];
+    for (let i = 0; i < A.length - 1; i++) {
+      const a = A[i], b = A[i + 1], c = B[i + 1], d = B[i];
+      pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, a.x, a.y, a.z, c.x, c.y, c.z, d.x, d.y, d.z);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; decor.add(m); return m;
+  };
+  ribbon(inner, outer, new THREE.MeshStandardMaterial({ color: 0x43474e, roughness: 0.98, side: THREE.DoubleSide }));
+  // bordillo claro del lado de la parcela
+  const curbTop = inner.map(p => new THREE.Vector3(p.x, p.y + 0.12, p.z));
+  const curbOut = inner.map((p, i) => { const L = Math.hypot(p.x, p.z) || 1; return new THREE.Vector3(p.x + p.x / L * 0.3, p.y + 0.12, p.z + p.z / L * 0.3); });
+  ribbon(curbTop, curbOut, new THREE.MeshStandardMaterial({ color: 0xb9b3a6, roughness: 0.85, side: THREE.DoubleSide }));
+  ribbon(inner, curbTop, new THREE.MeshStandardMaterial({ color: 0xa9a396, roughness: 0.85, side: THREE.DoubleSide }));
+  // línea central discontinua
+  const dash = new THREE.Line(new THREE.BufferGeometry().setFromPoints(mid), new THREE.LineDashedMaterial({ color: 0xd8dade, dashSize: 1.4, gapSize: 1.1 }));
+  dash.computeLineDistances(); decor.add(dash);
+  // cotas reales del carrer sobre el asfalto (relación de niveles con la casa)
+  const fracs = [0.12, 0.5, 0.88];
+  fracs.forEach(f => {
+    const i = Math.round(f * (mid.length - 1)); const p = mid[i];
+    const h = heightAt(inner[i].x, inner[i].z);
+    const lb = makeLabel(`carrer · ${h.toFixed(1)} m`, 4.6);
+    lb.position.set(p.x, p.y + 0.9, p.z); decor.add(lb);
+  });
 
   // árboles perimetrales (como el croquis): fuera de la explanada
   if (S.showTrees !== 'off') buildTrees();
