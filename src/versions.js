@@ -8,7 +8,7 @@ import { resetDEM } from './terrain.js';
 export const PRIMER_PRESET = {
   cota: 151, padOn: false, rampaOn: true, rampaPend: 12, rampaAmple: 3.2,
   plantas: 1, pool: 'on', poolW: 5, poolD: 4, poolX: -5, poolZ: 7,
-  posX: 1.5, posZ: -1.5, showRoof: 'on', showRooms: 'on'
+  posX: 0.5, posZ: -2.0, showRoof: 'on', showRooms: 'on'
 };
 
 const KEY = 'mi-solar-version';

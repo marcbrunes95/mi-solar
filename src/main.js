@@ -7,7 +7,8 @@ import { S, geo, resetState } from './state.js';
 import { buildPlot } from './parcela.js';
 import { initScene, renderer, scene, camera, controls, updateSun, onResize } from './scene.js';
 import { buildTerrain, buildDEM, resetDEM } from './terrain.js';
-import { buildPad, buildHouse, buildPool } from './buildings.js';
+import { buildPad, buildHouse, clearHouse, buildPool } from './buildings.js';
+import { buildPlanHouse, clearPlanHouse } from './proposta/casa1p.js';
 import { initDecor, buildDecor } from './decor.js';
 import { initOverlays, buildOverlays } from './overlays.js';
 import { computeVolumes, cotaCompensacion } from './earthworks.js';
@@ -31,7 +32,8 @@ initOverlays(scene);
 function rebuild() {
   buildTerrain(scene);
   buildPad(scene);
-  buildHouse(scene);
+  if (currentVersion() === 'primer') { clearHouse(scene); buildPlanHouse(scene); }
+  else { clearPlanHouse(scene); buildHouse(scene); }
   buildPool(scene);
   buildProposta(scene);
   buildDecor(scene);

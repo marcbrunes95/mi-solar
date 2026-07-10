@@ -65,8 +65,15 @@ function flatRoof(group, mats, r, yr) {
   [[r.cx + r.w / 2, r.cz], [r.cx - r.w / 2, r.cz]].forEach(p => { const b = new THREE.Mesh(new THREE.BoxGeometry(t, ph, r.d), mats.parapet); b.position.set(p[0], yr + ph / 2, p[1]); group.add(b); });
 }
 
+export function clearHouse(scene) {
+  if (!houseGroup) return;
+  scene.remove(houseGroup);
+  houseGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  houseGroup = null;
+}
+
 export function buildHouse(scene) {
-  if (houseGroup) { scene.remove(houseGroup); houseGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+  clearHouse(scene);
   houseGroup = new THREE.Group();
   const m = houseMats();
   const bh = S.plantas * S.altPlanta, y0 = S.cota, yr = y0 + bh;
