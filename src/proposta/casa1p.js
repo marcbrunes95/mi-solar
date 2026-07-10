@@ -80,42 +80,109 @@ export function clearPlanHouse(scene) {
   houseG = null;
 }
 
+// finestres per peça: mides segons l'ús
+const WIN = {
+  petita: { w: 0.7, h: 0.6, sill: 1.55 },                       // banys/servei
+  dormitori: { w: 2.0, h: 1.35, sill: 0.95 },
+  cuina: { w: 2.2, h: 1.15, sill: 1.1 },
+  vidriera: { h: 2.3, sill: 0.1 }                               // menjador → porxo/vistes
+};
+const WIN_SMALL = ['bany-suite', 'bany-2', 'safareig', 'rebost', 'instal', 'vestidor'];
+
 export function buildPlanHouse(scene) {
   clearPlanHouse(scene);
   houseG = new THREE.Group();
   const y0 = S.cota, H = S.altPlanta;
-  const wallM = new THREE.MeshStandardMaterial({ color: 0xeae4da, roughness: 0.85 });
-  const partM = new THREE.MeshStandardMaterial({ color: 0xd9d4ca, roughness: 0.9 });
-  const roofM = new THREE.MeshStandardMaterial({ color: 0x59636e, roughness: 0.8 });
-  const slabM = new THREE.MeshStandardMaterial({ color: 0xcfd4d6, roughness: 0.95 });
+  const wallM = new THREE.MeshStandardMaterial({ color: 0xece7dc, roughness: 0.85 });
+  const plinthM = new THREE.MeshStandardMaterial({ color: 0x8f887c, roughness: 0.9 });
+  const partM = new THREE.MeshStandardMaterial({ color: 0xdcd6cb, roughness: 0.9 });
+  const glassM = new THREE.MeshStandardMaterial({ color: 0x2a3a47, roughness: 0.12, metalness: 0.3 });
+  const frameM = new THREE.MeshStandardMaterial({ color: 0x2f333a, roughness: 0.55 });
+  const fasciaM = new THREE.MeshStandardMaterial({ color: 0xdcd6c9, roughness: 0.8 });
+  const roofTopM = new THREE.MeshStandardMaterial({ color: 0x596069, roughness: 0.95 });
+  const slabM = new THREE.MeshStandardMaterial({ color: 0xc9c4ba, roughness: 0.95 });
+  const deckM = new THREE.MeshStandardMaterial({ color: 0xb08d63, roughness: 0.85 });
+  const doorM = new THREE.MeshStandardMaterial({ color: 0x4a3527, roughness: 0.7 });
   const box = (w, h, d, x, y, z, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; houseG.add(b); return b; };
 
-  // solera contínua (envolvent + annexos)
+  const hw = ENV_W / 2, hd = ENV_D / 2, t = 0.25;
+
+  // finestra/vidriera amb marc fosc, encastada a una façana N/S/E/O
+  function win(orient, c, w, h, sill) {
+    const y = y0 + sill + h / 2, fr = 0.1;
+    if (orient === 'N' || orient === 'S') {
+      const z = orient === 'N' ? -hd : hd, sgn = orient === 'N' ? -1 : 1;
+      box(w + 0.16, h + 0.16, fr, c, y, z + sgn * 0.1, frameM);
+      box(w, h, 0.05, c, y, z + sgn * 0.16, glassM);
+    } else {
+      const x = orient === 'O' ? -hw : hw, sgn = orient === 'O' ? -1 : 1;
+      box(fr, h + 0.16, w + 0.16, x + sgn * 0.1, y, c, frameM);
+      box(0.05, h, w, x + sgn * 0.16, y, c, glassM);
+    }
+  }
+
+  // ---- solera + sòcol perimetral ----
   box(ENV_W + 0.4, 0.15, ENV_D + 0.4, 0, y0 + 0.075, 0, slabM);
+  box(ENV_W + 0.12, 0.35, ENV_D + 0.12, 0, y0 + 0.175, 0, plinthM);
   for (const r of ROOMS.filter(r => r.tipus !== 'int')) box(r.x1 - r.x0, 0.15, r.z1 - r.z0, (r.x0 + r.x1) / 2, y0 + 0.075, (r.z0 + r.z1) / 2, slabM);
 
-  // perímetre tancat + envans interiors (alçats 2/3 per llegir l'interior)
-  const hw = ENV_W / 2, hd = ENV_D / 2, t = 0.25;
+  // ---- perímetre tancat ----
   box(ENV_W, H, t, 0, y0 + H / 2, -hd, wallM); box(ENV_W, H, t, 0, y0 + H / 2, hd, wallM);
   box(t, H, ENV_D, -hw, y0 + H / 2, 0, wallM); box(t, H, ENV_D, hw, y0 + H / 2, 0, wallM);
+
+  // ---- obertures per peça, segons la façana que toca cada habitació ----
   for (const r of ROOMS.filter(r => r.tipus === 'int')) {
-    const ph = H * 0.66;
-    if (Math.abs(r.z0) < hd - 0.05) box(r.x1 - r.x0, ph, 0.1, (r.x0 + r.x1) / 2, y0 + ph / 2, r.z0, partM);
-    if (Math.abs(r.x0) < hw - 0.05) box(0.1, ph, r.z1 - r.z0, r.x0, y0 + ph / 2, (r.z0 + r.z1) / 2, partM);
+    if (r.id === 'pas') continue;
+    const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2;
+    const wx = r.x1 - r.x0, wz = r.z1 - r.z0;
+    if (r.id === 'menjador') {
+      // vidrieres de sòl a sostre cap al porxo (S) i cap a les vistes (E)
+      win('S', cx, wx * 0.78, WIN.vidriera.h, WIN.vidriera.sill);
+      win('E', cz, wz * 0.72, WIN.vidriera.h, WIN.vidriera.sill);
+      continue;
+    }
+    const kind = WIN_SMALL.includes(r.id) ? WIN.petita : (r.id === 'cuina' ? WIN.cuina : WIN.dormitori);
+    if (r.z0 <= -hd + 0.01) win('N', cx, Math.min(kind.w, wx * 0.6), kind.h, kind.sill);
+    if (r.z1 >= hd - 0.01) win('S', cx, Math.min(kind.w, wx * 0.6), kind.h, kind.sill);
+    if (r.x0 <= -hw + 0.01) win('O', cz, Math.min(kind.w, wz * 0.6), kind.h, kind.sill);
+    if (r.x1 >= hw - 0.01) win('E', cz, Math.min(kind.w, wz * 0.6), kind.h, kind.sill);
+  }
+  // porta d'entrada (façana nord, arribant del garatge) amb llinda
+  box(1.15, 2.2, 0.14, -1.0, y0 + 1.1, -hd - 0.06, doorM);
+  box(1.45, 0.16, 0.2, -1.0, y0 + 2.3, -hd - 0.07, frameM);
+
+  // ---- envans interiors (alçats 3/4 per llegir la distribució) ----
+  for (const r of ROOMS.filter(r => r.tipus === 'int')) {
+    const ph = H * 0.75;
+    if (Math.abs(r.z0) < hd - 0.05) box(r.x1 - r.x0, ph, 0.09, (r.x0 + r.x1) / 2, y0 + ph / 2, r.z0, partM);
+    if (Math.abs(r.x0) < hw - 0.05) box(0.09, ph, r.z1 - r.z0, r.x0, y0 + ph / 2, (r.z0 + r.z1) / 2, partM);
   }
 
-  // traster tancat (parets baixes) + pilars i cobertes de porxo/garatge
+  // ---- traster tancat amb porta i coberta pròpia ----
   const tr = ROOMS.find(r => r.id === 'traster');
-  box(tr.x1 - tr.x0, 2.4, 0.15, (tr.x0 + tr.x1) / 2, y0 + 1.2, tr.z0, wallM);
-  box(0.15, 2.4, tr.z1 - tr.z0, tr.x0, y0 + 1.2, (tr.z0 + tr.z1) / 2, wallM);
-  box(0.15, 2.4, tr.z1 - tr.z0, tr.x1, y0 + 1.2, (tr.z0 + tr.z1) / 2, wallM);
+  const tcx = (tr.x0 + tr.x1) / 2, tcz = (tr.z0 + tr.z1) / 2;
+  box(tr.x1 - tr.x0, 2.5, 0.15, tcx, y0 + 1.25, tr.z0, wallM);
+  box(0.15, 2.5, tr.z1 - tr.z0, tr.x0, y0 + 1.25, tcz, wallM);
+  box(0.15, 2.5, tr.z1 - tr.z0, tr.x1, y0 + 1.25, tcz, wallM);
+  box(0.9, 2.05, 0.1, tcx, y0 + 1.02, tr.z1 - 0.02, doorM);
+  box(tr.x1 - tr.x0 + 0.25, 0.14, tr.z1 - tr.z0 + 0.25, tcx, y0 + 2.57, tcz, fasciaM);
+
+  // ---- porxo (tarima de fusta) i garatge obert: pilars + coberta amb remat ----
   for (const id of ['porxo', 'garatge']) {
     const r = ROOMS.find(q => q.id === id);
-    for (const [px, pz] of [[r.x0 + 0.2, r.z0 + 0.2], [r.x1 - 0.2, r.z0 + 0.2], [r.x0 + 0.2, r.z1 - 0.2], [r.x1 - 0.2, r.z1 - 0.2]])
-      box(0.25, 2.7, 0.25, px, y0 + 1.35, pz, wallM);
-    box(r.x1 - r.x0 + 0.3, 0.2, r.z1 - r.z0 + 0.3, (r.x0 + r.x1) / 2, y0 + 2.8, (r.z0 + r.z1) / 2, roofM);
+    const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2;
+    if (id === 'porxo') box(r.x1 - r.x0, 0.07, r.z1 - r.z0, cx, y0 + 0.185, cz, deckM);
+    for (const [px, pz] of [[r.x0 + 0.25, r.z0 + 0.25], [r.x1 - 0.25, r.z0 + 0.25], [r.x0 + 0.25, r.z1 - 0.25], [r.x1 - 0.25, r.z1 - 0.25]])
+      box(0.22, 2.7, 0.22, px, y0 + 1.35, pz, frameM);
+    box(r.x1 - r.x0 + 0.4, 0.18, r.z1 - r.z0 + 0.4, cx, y0 + 2.79, cz, fasciaM);
+    box(r.x1 - r.x0 + 0.1, 0.05, r.z1 - r.z0 + 0.1, cx, y0 + 2.9, cz, roofTopM);
   }
-  if (S.showRoof !== 'off') box(ENV_W + 0.3, 0.25, ENV_D + 0.3, 0, y0 + H + 0.13, 0, roofM);
+
+  // ---- coberta plana amb vol i remat de grava fosca ----
+  if (S.showRoof !== 'off') {
+    box(ENV_W + 0.9, 0.25, ENV_D + 0.9, 0, y0 + H + 0.125, 0, fasciaM);
+    box(ENV_W + 0.6, 0.07, ENV_D + 0.6, 0, y0 + H + 0.285, 0, roofTopM);
+  }
 
   // etiquetes amb el m² real de cada peça
   if (S.showRooms !== 'off') for (const r of ROOMS) {

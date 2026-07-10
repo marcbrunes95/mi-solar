@@ -122,6 +122,9 @@ export function buildPool(scene) {
   if (S.pool !== 'on') return;
   poolGroup = new THREE.Group();
   const w = S.poolW, d = S.poolD, top = S.cota + 0.02;
+  // vaso de obra (visible si el terreno cae junto a la piscina: no queda "colgada")
+  const shell = new THREE.Mesh(new THREE.BoxGeometry(w + 0.7, 1.6, d + 0.7), new THREE.MeshStandardMaterial({ color: 0xc9c2b4, roughness: 0.92 }));
+  shell.position.set(0, top - 0.9, 0); shell.receiveShadow = true; shell.castShadow = true; poolGroup.add(shell);
   // borde/coronación de piedra clara
   const cope = new THREE.Mesh(new THREE.BoxGeometry(w + 0.8, 0.2, d + 0.8), new THREE.MeshStandardMaterial({ color: 0xd8d3c8, roughness: 0.9 }));
   cope.position.set(0, top - 0.1, 0); cope.receiveShadow = true; poolGroup.add(cope);

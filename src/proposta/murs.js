@@ -32,7 +32,8 @@ function sampleEdge(pts, outSign, runs) {
     const L = Math.hypot(b.x - a.x, b.z - a.z); if (L < 0.01) continue;
     const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L;
     const nx = -uz * outSign, nz = ux * outSign;
-    for (let s = 0; s < L; s += 1.0) {
+    const STEP = 0.5;
+    for (let s = 0; s < L; s += STEP) {
       const x = a.x + ux * s, z = a.z + uz * s;
       // el nivell de dins es llegeix 1 m endins (més enllà de la banda del
       // peu de mur, que és al nivell baix); el de fora, 2 m enfora
@@ -41,7 +42,7 @@ function sampleEdge(pts, outSign, runs) {
       const d = out - fin;
       if (Math.abs(d) <= 0.4) continue;
       if (d < 0 && stamped(x + nx * 2, z + nz * 2)) continue;
-      const len = Math.min(1.0, L - s);
+      const len = Math.min(STEP, L - s);
       const high = d > 0 ? { x: nx, z: nz } : { x: -nx, z: -nz };
       runs.push({ x, z, ux, uz, nx: high.x, nz: high.z, len, base: Math.min(fin, out), walls: wallSpec(Math.abs(d)) });
     }

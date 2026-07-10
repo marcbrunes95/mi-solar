@@ -9,7 +9,8 @@ export const PRIMER_PRESET = {
   // casa a cota 153 (Marc, 2026-07-10). Al 12% la rampa no arribaria (calen
   // 35,5 m i el costat útil en fa 32): pendent per defecte 14% (màx 18, editable)
   cota: 153, cotaFront: 149, padOn: false, rampaOn: true, rampaPend: 14, rampaAmple: 3.2,
-  plantas: 1, pool: 'on', poolW: 5, poolD: 4, poolX: -5, poolZ: 7,
+  // piscina ben DINS de la plataforma 153 (a >2 m de les vores, que no pengi)
+  plantas: 1, pool: 'on', poolW: 5, poolD: 4, poolX: -4, poolZ: 4,
   // posició i rotació: paral·lela al costat MUR (com a l'esbós de l'arquitecte);
   // és la posició de MÍNIMA invasió dels retranqueigs — el volum de 18,6 m no
   // cap sencer dins la zona edificable (210 m²): tema a iterar amb l'arquitecte
