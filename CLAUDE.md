@@ -25,12 +25,19 @@ Objetivos concretos:
 - Lados rectos: **Norte 37,62 m**, **Oeste 38,28 m**. Lado calle (arco): **42,64 m**.
 - Suelo **urbano**, residencial, sin edificar. **Sin cargas ni servidumbres**.
 
-**Normativa** (Fitxa Urbanística · clau **3D**, ciutat jardí, unifamiliar aïllada,
-Pla "Can Gordé"):
-- Ocupación máx. **20% → 164 m²**. Edificabilidad **0,25 m²st/m²sòl → 205,25 m²**.
-- Parcela mín. 600 m². Fachada mín. 18 m. Espai lliure ≥ 35%.
+**Normativa** (clau **3D**, ciutat jardí, unifamiliar aïllada · taula **PGOU març
+2025** aportada por Marc, recalculada sobre los 820,56 m² del topográfico; la fitxa
+antigua decía 0,25 → 205,25):
+- Ocupación máx. **20% → 164,11 m²**. Sostre máx. **0,30 m²st/m²sòl → 246,17 m²**.
+- Espai lliure agrupat ≥ 35% → **287,20 m²**. Parcela mín. 600 m². Fachada mín. 18 m.
 - Retranqueos: **10 m a calle**, **5 m a vecinos**.
   *(PENDIENTE: confirmar cuál lindero recto es el "fondo" si exige 10 m.)*
+- Cómputo de ocupación del «Primer dibuix» (criterio de Marc, PENDIENTE de
+  contrastar con el arquitecto): cerrado 100% · porche 50% · garaje abierto 0%.
+- **OJO nombres de linderos:** el lado legal "Oeste" (38,28 m, el del MUR) es el
+  segmento C→A de `TOPO_BOUNDARY` (su esquina de calle está a cota **148,74**); el
+  "Norte" (37,49, TANCA) es A→B (esquina a ~146,6). Los nombres legales NO siguen
+  la brújula de la escena — la rampa del «Primer dibuix» va por el lado del MUR.
 
 **Programa previsto:** vivienda ~**206 m²** (al límite de edificabilidad), garaje
 **39,6 m²** (en planta soterrani, aún no modelado), piscina **20 m²**.
@@ -46,12 +53,27 @@ ejes en la escena: **N = −z, S = +z, E = +x, O = −x** (por tanto SE = +x,+z)
 
 ## 3. Estado actual de la app
 
-Vite + Three.js modular (ver `README.md`). Incluye:
+Vite + Three.js modular (ver `README.md`). **Dos versiones conmutables desde la
+topbar** (persistidas en localStorage, cada una con su estado y su DEM):
+- **«El meu solar»** — la escena clásica (casa L/caja, explanada editable).
+- **«Primer dibuix»** — propuesta de Marc (2026-07-10): casa de **1 planta** con el
+  programa real (145 m² int. + porche 20 + garaje abierto 30 + trastero 8) definida
+  *data-driven* en `src/proposta/casa1p.js` (habitaciones con etiquetas de m² reales,
+  cubierta ocultable), **plataforma a cota 151** estampada en el DEM
+  (`src/proposta/plataforma.js` + `terreny.js`), **rampa de coche al 12%** por el
+  lado del MUR («Oeste» legal, arranca a 148,74; `src/proposta/rampa.js`) y **muros
+  de contención ≤ 2,5 m** con abancalamiento automático (`src/proposta/murs.js`).
+  Ocupación desglosada 100/50/0 en el HUD. La casa va rotada −18,2° (paralela al
+  MUR); el volumen de 18,6 m NO cabe entero en la zona edificable (210 m²; rectángulo
+  máx. ~12×9) → el HUD marca «fora» honestamente; iterar forma con el arquitecto.
+
+Incluye:
 - Parcela reconstruida con su **forma real** (polígono triangular, lado calle curvo).
 - Terreno como **malla de alturas editable (DEM)** en cotas absolutas (146,35–155,28 m):
   `geo.DEM` es la rejilla; `heightAt()` la lee por interpolación bilineal y
   `baseHeightAt()` da el terreno ORIGINAL (referencia del movimiento de tierras). El
-  DEM se siembra (IDW) con los **94 puntos con cota REALES del topográfico T-2631**
+  DEM se siembra con **IDW LOCAL de 10 vecinos** (`src/interp.js` — la IDW global
+  suavizaba hasta ~0,8 m) sobre los **94 puntos con cota REALES del topográfico T-2631**
   (`TOPO_POINTS` en `src/topo.js`, vía `seedPoints()` en `terrain.js`). Material tipo
   césped que asoma como tierra en las pendientes; malla coloreada por desmonte (rojo)
   / terraplén (azul). El material del terreno es **DoubleSide** (necesario para que el
@@ -83,7 +105,12 @@ Datos de la parcela aislados en `src/state.js` (`PARCELA`, `NORM`, `COTA_BASE`, 
 (explanada/casa/piscina) · `decor.js` (contorno/calle/árboles/cardinales) ·
 `overlays.js` (curvas de nivel + resaltados toggleables) · `scene.js` (Three.js) ·
 `ui.js` (panel/HUD) · `main.js` (orquestación) · `topo.js` (datos REALES del
-topográfico T-2631: límite de parcela + 94 puntos con cota, extraídos del DWG).
+topográfico T-2631: límite de parcela + 94 puntos con cota, extraídos del DWG) ·
+`interp.js` (IDW local) · `versions.js` (conmutador + presets por versión) ·
+`proposta/` (Primer dibuix: `casa1p.js` habitaciones data-driven, `rampa.js`,
+`plataforma.js`, `terreny.js` estampado del DEM, `murs.js`, `normativa.js` cómputo
+100/50/0, `render.js`). **Tests:** vitest en `tests/` (`npm test`) — geometría pura
+(rampa, muros, plataforma, programa de la casa, normativa, interpolación).
 
 ## 4. Principios / reglas de trabajo
 
@@ -101,9 +128,11 @@ topográfico T-2631: límite de parcela + 94 puntos con cota, extraídos del DWG
    (`src/topo.js`) — límite de parcela real + DEM sembrado con 94 puntos con cota
    reales. *Pendiente opcional:* usar las polilíneas de curvas (capas CV/CVD del DWG)
    directamente en vez de derivarlas del DEM, para curvas aún más fieles.
-2. **Distribución interior:** a partir del programa (nº dormitorios, baños, cocina abierta/cerrada,
-   despacho, garaje, orientaciones preferidas), proponer una **planta** que respete los ~206 m²
-   y la zona edificable.
+2. **Distribución interior** 🔶 *iniciada*: el «Primer dibuix» ya tiene la planta 1P
+   data-driven con el programa real de Marc (iterar habitaciones/forma visualmente).
+   *Hallazgo importante:* la zona edificable son **210 m²** (rectángulo máx. ~12×9 m):
+   el programa de 145 m² int. en 1 planta NO cabe como volumen compacto → hará falta
+   forma escalonada/L (como el croquis del arquitecto) o recortar programa.
 3. **Garaje soterrani (39,6 m²)** y mejores **renders exteriores** (materiales, acceso, escalinata).
 4. **Confirmar y afinar retranqueos** por lindero.
 
