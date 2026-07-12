@@ -32,13 +32,20 @@ export const SEGON_PRESET = {
   showTrees: 'off'
 };
 
-const PRESETS = { primer: PRIMER_PRESET, segon: SEGON_PRESET };
-const APPLY = { primer: applyPrimerTerrain, segon: applySegonTerrain, solar: resetDEM };
+export const TERCER_PRESET = {
+  // «Tercer dibuix» (Marc, 2026-07-12): el Primer a 2 plantes — mateixos
+  // nivells/rampa/posició; garatge i traster INTEGRATS al volum de PB
+  // (l'ocupació supera el màxim per decisió explícita — HUD honest en vermell)
+  ...PRIMER_PRESET, plantas: 2
+};
+
+const PRESETS = { primer: PRIMER_PRESET, segon: SEGON_PRESET, tercer: TERCER_PRESET };
+const APPLY = { primer: applyPrimerTerrain, segon: applySegonTerrain, tercer: applyPrimerTerrain, solar: resetDEM };
 
 const KEY = 'mi-solar-version';
-const VALID = ['solar', 'primer', 'segon'];
+const VALID = ['solar', 'primer', 'segon', 'tercer'];
 let cur = (typeof localStorage !== 'undefined' && VALID.includes(localStorage.getItem(KEY))) ? localStorage.getItem(KEY) : 'solar';
-const saved = { solar: null, primer: null, segon: null };
+const saved = { solar: null, primer: null, segon: null, tercer: null };
 
 export function currentVersion() { return cur; }
 

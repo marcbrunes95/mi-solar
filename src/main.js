@@ -10,6 +10,7 @@ import { buildTerrain, buildDEM, resetDEM } from './terrain.js';
 import { buildPad, buildHouse, clearHouse, buildPool } from './buildings.js';
 import { buildPlanHouse, clearPlanHouse } from './proposta/casa1p.js';
 import { buildSegonHouse, clearSegonHouse } from './proposta/segon/casa2p.js';
+import { buildTercerHouse, clearTercerHouse } from './proposta/tercer/casa3.js';
 import { buildSegon } from './proposta/segon/render2.js';
 import { initDecor, buildDecor } from './decor.js';
 import { initOverlays, buildOverlays } from './overlays.js';
@@ -35,9 +36,10 @@ function rebuild() {
   buildTerrain(scene);
   buildPad(scene);
   const v = currentVersion();
-  if (v === 'primer') { clearHouse(scene); clearSegonHouse(scene); buildPlanHouse(scene); }
-  else if (v === 'segon') { clearHouse(scene); clearPlanHouse(scene); buildSegonHouse(scene); }
-  else { clearPlanHouse(scene); clearSegonHouse(scene); buildHouse(scene); }
+  if (v === 'primer') { clearHouse(scene); clearSegonHouse(scene); clearTercerHouse(scene); buildPlanHouse(scene); }
+  else if (v === 'segon') { clearHouse(scene); clearPlanHouse(scene); clearTercerHouse(scene); buildSegonHouse(scene); }
+  else if (v === 'tercer') { clearHouse(scene); clearPlanHouse(scene); clearSegonHouse(scene); buildTercerHouse(scene); }
+  else { clearPlanHouse(scene); clearSegonHouse(scene); clearTercerHouse(scene); buildHouse(scene); }
   buildPool(scene);
   buildProposta(scene);
   buildSegon(scene);

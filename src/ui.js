@@ -5,6 +5,7 @@ import { inPoly } from './parcela.js';
 import { currentVersion, applyVersionTerrain } from './versions.js';
 import { planFootprints, planOutlineScene } from './proposta/casa1p.js';
 import { segonFootprints, segonOutlineScene } from './proposta/segon/casa2p.js';
+import { tercerFootprints, tercerOutlineScene } from './proposta/tercer/casa3.js';
 import { ocupacioDesglossada } from './proposta/normativa.js';
 
 const GROUPS = [
@@ -51,12 +52,12 @@ const GROUPS = [
     { id: 'solAz', label: 'Orientación del sol', min: 0, max: 360, step: 1, unit: '°', sun: true },
     { id: 'solAlt', label: 'Altura del sol', min: 5, max: 88, step: 1, unit: '°', sun: true },
   ] },
-  { title: 'Rampa i terrasses (Primer dibuix)', ver: 'primer', items: [
+  { title: 'Rampa i terrasses (1r/3r dibuix)', ver: 'primer tercer', items: [
     { id: 'rampaPend', label: 'Pendent de la rampa', min: 8, max: 18, step: 0.5, unit: '%' },
     { id: 'rampaAmple', label: 'Amplada de la rampa', min: 2.8, max: 4.5, step: 0.1, unit: 'm' },
     { id: 'cotaFront', label: 'Cota terrassa davant', min: 146, max: 152, step: 0.5, unit: 'm' },
   ] },
-  { title: 'Proposta (Primer dibuix)', ver: 'primer', items: [
+  { title: 'Proposta (1r/3r dibuix)', ver: 'primer tercer', items: [
     { id: 'showRoof', seg: [['on', 'Coberta'], ['off', 'Interior']], label: 'Veure coberta o interior' },
     { id: 'showRooms', seg: [['on', 'Sí'], ['off', 'No']], label: 'Etiquetes de peces' },
   ] },
@@ -255,7 +256,7 @@ export function updateBalanceHUD(cut, fill) {
 // mostrar només els grups del panell que pertoquen a la versió activa
 export function updatePanelVersion(v) {
   document.querySelectorAll('#controls .group').forEach(g => {
-    g.style.display = (g.dataset.ver === 'all' || g.dataset.ver === v) ? '' : 'none';
+    g.style.display = (g.dataset.ver === 'all' || g.dataset.ver.split(' ').includes(v)) ? '' : 'none';
   });
 }
 
@@ -276,6 +277,25 @@ export function updateNormativaHUD() {
     e.textContent = Math.round(sostre) + ' m² (1 pl.)';
     e.style.color = sostre <= NORM.edifMax + 0.5 ? okC : bad;
     const dins = geo.ENV.length >= 3 && segonOutlineScene().every(p => inPoly(geo.ENV, p.x, p.z));
+    const v = document.getElementById('envTxt');
+    v.textContent = dins ? '✓ dins' : '⚠ fora'; v.style.color = dins ? okC : bad;
+    return;
+  }
+  if (currentVersion() === 'tercer') {
+    // 2 plantes amb garatge DINS del volum: ocupació fora de norma per
+    // decisió explícita de Marc (2026-07-12) — es mostra honestament.
+    const okC = 'var(--ok)', bad = 'var(--cut)';
+    const fp = tercerFootprints();
+    const oc = ocupacioDesglossada({ tancat: fp.tancat, porxo: fp.voladis, garatge: 0 });
+    const o = document.getElementById('ocupTxt');
+    o.textContent = `${Math.round(oc.total)} m² (${Math.round(oc.tancat)}+${Math.round(oc.porxo50)}+0) · ${oc.pct.toFixed(0)}%`;
+    o.style.color = oc.dins ? okC : bad;
+    o.title = "tancat 100% (garatge i traster inclosos) + voladís 50% — supera el màxim: iterar amb l'arquitecte";
+    const e = document.getElementById('edifTxt');
+    const sostre = fp.tancat + fp.p1;
+    e.textContent = Math.round(sostre) + ' m² (2 pl.)';
+    e.style.color = sostre <= NORM.edifMax + 0.5 ? okC : bad;
+    const dins = geo.ENV.length >= 3 && tercerOutlineScene().every(p => inPoly(geo.ENV, p.x, p.z));
     const v = document.getElementById('envTxt');
     v.textContent = dins ? '✓ dins' : '⚠ fora'; v.style.color = dins ? okC : bad;
     return;
