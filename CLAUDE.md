@@ -81,6 +81,17 @@ topbar** (persistidas en localStorage, cada una con su estado y su DEM):
   helechos y gandules. **Plenamente normativa: ocupación 106 m² (13 %), sostre
   212 ≤ 246, volumen DINS de la zona edificable (rot −12°).** Muros interiores
   ≤ 2,5 m abancalados como siempre.
+- **«Tercer dibuix»** — Marc, 2026-07-12 (`src/proposta/tercer/casa3.js`): el Primer
+  dibuix a **2 plantas**. PB en **L** a 153 (~190,5 m² cerrados) con **garaje 30 y
+  trastero 8 INTEGRADOS en el volumen** (puerta seccional hacia la rampa, que se
+  mantiene al 14%), el despacho sube a **P1** como estudio/hab. extra (~13) + 3r baño
+  (~5) sobre la caja de escalera; el resto de la cubierta es **terraza solárium-gimnasio**
+  (~212 m², barandilla de vidrio) y la losa **vuela 2,5 m sobre toda la fachada sur**
+  haciendo de porche cubierto (imagen de referencia de Marc). Terreno/rampa/muros
+  REUTILIZADOS del Primer (`APPLY.tercer = applyPrimerTerrain`; `buildProposta` se
+  activa vía `S.rampaOn`). **Ocupación ~214 > 164,11 y volumen «fora» — decisión
+  explícita de Marc (el HUD lo marca en rojo honestamente); sostre 215 ≤ 246 ✓.**
+  El único totalmente normativo sigue siendo el Segon dibuix.
 
 Incluye:
 - Parcela reconstruida con su **forma real** (polígono triangular, lado calle curvo).
