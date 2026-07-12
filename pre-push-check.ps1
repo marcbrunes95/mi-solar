@@ -48,7 +48,7 @@ if (Test-Path $settingsPath) {
 # 5. Comprovar tokens hardcodejats (Anthropic i OpenAI)
 Write-Host "05 | Cercant tokens hardcodejats (sk-ant, sk-proj)..."
 # Utilitzem 'git grep' perquè només busqui dins l'historial del projecte, ignorant carpetes com node_modules
-$tokens = git grep -E -i "(sk-ant-|sk-proj-|sk-[a-zA-Z0-9]{32,})"
+$tokens = git grep -E -i "(sk-ant-|sk-proj-|sk-[a-zA-Z0-9]{32,})" -- ":(exclude)pre-push-check.ps1"
 if ($tokens) {
     Write-Host "  [❌] ERROR CRÍTIC: S'han trobat possibles API Keys al codi!" -ForegroundColor Red
     Write-Host $tokens -ForegroundColor Yellow
