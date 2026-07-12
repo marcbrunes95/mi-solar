@@ -4,6 +4,7 @@ dist
 *.local
 .vercel
 .env
+.claude/settings.local.json
 
 # Datos personales sensibles (NO subir a repo publico)
 *.pdf
